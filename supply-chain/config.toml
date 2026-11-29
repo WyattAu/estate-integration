@@ -73,12 +73,24 @@ criteria = "safe-to-deploy"
 version = "0.1.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.algo-accum]]
+version = "0.2.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.algo-rng]]
 version = "0.1.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.algo-rng]]
+version = "0.2.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.algo-search]]
 version = "0.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.algo-search]]
+version = "0.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.alloc-kit]]
@@ -911,6 +923,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.ds-ring]]
 version = "0.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.ds-ring]]
+version = "0.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.dsp-core]]
