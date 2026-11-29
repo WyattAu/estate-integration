@@ -58,7 +58,9 @@ fn frame_byte_order_is_load_bearing() {
         schema_id: 0x574B,
         version: 1,
     };
-    header.encode(&mut frame, 0, Endianness::Little).expect("fits");
+    header
+        .encode(&mut frame, 0, Endianness::Little)
+        .expect("fits");
     let as_be = SbeHeader::decode(&frame, 0, Endianness::Big).expect("decodes");
     assert_ne!(as_be.block_length, header.block_length);
     assert_ne!(as_be.template_id, header.template_id);
