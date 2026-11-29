@@ -65,6 +65,18 @@ criteria = "safe-to-deploy"
 version = "1.1.5"
 criteria = "safe-to-deploy"
 
+[[exemptions.algo-accum]]
+version = "0.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.algo-rng]]
+version = "0.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.algo-search]]
+version = "0.1.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.alloc-no-stdlib]]
 version = "3.0.0"
 criteria = "safe-to-deploy"

@@ -2,6 +2,10 @@
 //! against each other and against std, via their exact published pins.
 //! These tests verify RELEASED artifacts (see Cargo.toml pin policy).
 
+#![forbid(unsafe_code)]
+#![allow(clippy::expect_used)]
+#![allow(clippy::unwrap_used)]
+
 use algo_accum::{neumaier_sum, oracle, Welford};
 use algo_rng::{Pcg32, SplitMix64, Xorshift128Plus};
 
@@ -9,13 +13,13 @@ use algo_rng::{Pcg32, SplitMix64, Xorshift128Plus};
 #[test]
 fn splitmix_known_vector() {
     let mut rng = SplitMix64::new(0);
-    assert_eq!(rng.next_u64(), 0xE220A8397B1D_CDAF);
+    assert_eq!(rng.next_u64(), 0xE220_A839_7B1D_CDAF);
 }
 
 /// Seeding determinism: same seed, identical sequence, two instances.
 #[test]
 fn seeding_is_deterministic() {
-    let seed = 0x9E3779B9_7F4A_7C15_u64;
+    let seed = 0x9E37_79B9_7F4A_7C15_u64;
     let mut a = Xorshift128Plus::new([seed, seed ^ 0x1234]).expect("non-zero state");
     let mut b = Xorshift128Plus::new([seed, seed ^ 0x1234]).expect("non-zero state");
     for _ in 0..64 {
