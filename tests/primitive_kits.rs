@@ -25,14 +25,14 @@ fn sample_ring_eviction_and_spsc_drain() {
     assert_eq!(window, vec![2, 3, 4]);
     assert_eq!(ring.last(), Some(&4));
 
-    let queue = SpscRing::<u64>::new(4).expect("capacity 4");
+    let queue = SpscRing::<u64, 4>::new();
     for v in 1..=3_u64 {
-        queue.push(v).expect("not full");
+        assert_eq!(queue.try_push(v), None, "not full");
     }
-    assert_eq!(queue.pop(), Some(1));
-    assert_eq!(queue.pop(), Some(2));
-    assert_eq!(queue.pop(), Some(3));
-    assert_eq!(queue.pop(), None);
+    assert_eq!(queue.try_pop(), Some(1));
+    assert_eq!(queue.try_pop(), Some(2));
+    assert_eq!(queue.try_pop(), Some(3));
+    assert_eq!(queue.try_pop(), None);
 }
 
 /// type-fixed: penny-exact arithmetic at scale 2, the format money uses.

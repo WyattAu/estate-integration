@@ -24,11 +24,11 @@ errcode = []
 # Pinned to exact published versions: these tests verify that the released
 # artifacts interoperate, so every failure is attributable to a real drift
 # between crates, not to a moving dependency.
-algo-accum = "=0.1.0"
-algo-search = "=0.1.0"
-algo-rng = "=0.1.0"
+algo-accum = "=0.2.0"
+algo-search = "=0.2.0"
+algo-rng = "=0.2.0"
 alloc-kit = "=0.1.0"
-ds-ring = "=0.1.0"
+ds-ring = "=0.2.0"
 type-fixed = "=0.1.0"
 enc-fixed = "=0.1.0"
 enc-sbe = "=0.1.0"

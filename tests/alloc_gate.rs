@@ -39,7 +39,7 @@ fn kit_workloads_respect_their_allocation_budgets() {
     // Pre-build every value the workloads use, so the measured windows
     // themselves allocate nothing at all.
     let mut ring = SampleRing::<u64, 3>::new();
-    let queue = SpscRing::<u64>::new(4).expect("capacity 4");
+    let queue = SpscRing::<u64, 4>::new();
     let a = Fixed::<2>::from_parts(10, "05").expect("10.05");
     let b = Fixed::<2>::from_parts(3, "95").expect("3.95");
     let three = Fixed::<2>::from_parts(3, "00").expect("3.00");
@@ -66,9 +66,9 @@ fn kit_workloads_respect_their_allocation_budgets() {
     let spsc_budget = take_budget(&mut budgets, "spsc-drain");
     alloc_kit::reset();
     for v in 1..=3_u64 {
-        queue.push(v).expect("not full");
+        assert_eq!(queue.try_push(v), None, "not full");
     }
-    while queue.pop().is_some() {}
+    while queue.try_pop().is_some() {}
     let snapshot = alloc_kit::snapshot();
     if let Err(v) = spsc_budget.check("spsc-drain", snapshot) {
         panic!("allocation budget exceeded: {v}");
