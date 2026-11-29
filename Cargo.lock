@@ -162,24 +162,24 @@ dependencies = [
 
 [[package]]
 name = "algo-accum"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91af0e21aecc32ac15760c7885c79e6c42aca5cfd5fbdad195b9b641c4f60caf"
+checksum = "daebf03845304e3a5a731a63f872126784da55d0f517257de853fc7387afcd3d"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "algo-rng"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e370f93a49b4485bb104e3175271c5ada4794b0f5dc6d3b4bb58ec7111c6633d"
+checksum = "b7e018b8003488fb8abf8f905c5b394e26c6ff86a5d515a38ae7c80b2d9ca7c2"
 
 [[package]]
 name = "algo-search"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d0c4638f0389626afc0ff04217bea8e77a4a41ece2301e5c7fd952b3989535d"
+checksum = "9da65464bbe432d38d67b6d214bde47d0fba3a833f9fc033a14934b7031863d4"
 
 [[package]]
 name = "alloc-kit"
@@ -2340,9 +2340,9 @@ checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 
 [[package]]
 name = "ds-ring"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8742c969a6b9fd2b206d81b22f39280cd6db1f2a1a1a065d6a13eddfd5367009"
+checksum = "4ff320246e19e07635f9e85da4df380bc07fda269cebb6b63e1c91cbb1165644"
 dependencies = [
  "loom",
 ]
