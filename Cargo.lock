@@ -161,6 +161,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "algo-accum"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91af0e21aecc32ac15760c7885c79e6c42aca5cfd5fbdad195b9b641c4f60caf"
+dependencies = [
+ "libm",
+]
+
+[[package]]
+name = "algo-rng"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e370f93a49b4485bb104e3175271c5ada4794b0f5dc6d3b4bb58ec7111c6633d"
+
+[[package]]
+name = "algo-search"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d0c4638f0389626afc0ff04217bea8e77a4a41ece2301e5c7fd952b3989535d"
+
+[[package]]
 name = "alloc-no-stdlib"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2710,6 +2731,9 @@ dependencies = [
  "accessctl",
  "accounting-api",
  "actor-kit",
+ "algo-accum",
+ "algo-rng",
+ "algo-search",
  "ap-kit",
  "api-paginate",
  "api-types",
