@@ -1,0 +1,5 @@
+# Allocation contract for tests/primitive_kits.rs (alloc-kit Tracking).
+# Steady-state numbers for the pre-built workloads; tighten from here.
+sample-ring-fill max_allocs=0 max_live_bytes=0
+spsc-drain       max_allocs=0 max_live_bytes=0
+fixed-penny-add  max_allocs=0 max_live_bytes=0
