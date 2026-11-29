@@ -1,0 +1,78 @@
+//! enc-kit composition suite (Part 4 / E-5): the encoding standard's two
+//! crates, exact-pinned. Round-trips a realistic SBE-shaped frame
+//! (header, group dimensions, varData) through both byte orders, and
+//! pins the hostile-buffer contract on released artifacts.
+
+#![forbid(unsafe_code)]
+#![allow(clippy::expect_used)]
+#![allow(clippy::unwrap_used)]
+
+use enc_fixed::{read_u32, write_u32, Endianness};
+use enc_sbe::{GroupDimensions, SbeHeader, HEADER_LEN};
+
+/// A realistic frame: header, group dims, two u32 prices, one varData.
+#[test]
+fn sbe_frame_roundtrip_both_orders() {
+    for e in [Endianness::Little, Endianness::Big] {
+        let header = SbeHeader {
+            block_length: 8,
+            template_id: 42,
+            schema_id: 0x574B,
+            version: 1,
+        };
+        let dims = GroupDimensions {
+            block_length: 8,
+            num_in_group: 2,
+        };
+        let mut frame = vec![0u8; HEADER_LEN + 4 + 8 + 1 + 3];
+        header.encode(&mut frame, 0, e).expect("header fits");
+        dims.encode(&mut frame, HEADER_LEN, e).expect("dims fit");
+        // two price lanes inside the group body
+        write_u32(&mut frame, HEADER_LEN + 4, 1_234_567, e).expect("lane 0");
+        write_u32(&mut frame, HEADER_LEN + 8, 7_654_321, e).expect("lane 1");
+        // varData tail: one-byte length prefix + payload
+        let vd_off = HEADER_LEN + 12;
+        frame[vd_off] = 3;
+        frame[vd_off + 1..=vd_off + 3].copy_from_slice(b"xyz");
+
+        let got = SbeHeader::decode(&frame, 0, e).expect("header decodes");
+        assert_eq!(got, header);
+        let dims_got = GroupDimensions::decode(&frame, HEADER_LEN, e).expect("dims decode");
+        assert_eq!(dims_got, dims);
+        assert_eq!(read_u32(&frame, HEADER_LEN + 4, e), Some(1_234_567));
+        assert_eq!(read_u32(&frame, HEADER_LEN + 8, e), Some(7_654_321));
+        let vd = enc_sbe::var_data_payload(&frame, vd_off).expect("varData decodes");
+        assert_eq!(vd.payload, b"xyz");
+    }
+}
+
+/// The two byte orders disagree on the same frame: per-call endianness
+/// is load-bearing end to end (a frame written LE decodes differently
+/// under BE, never identically).
+#[test]
+fn frame_byte_order_is_load_bearing() {
+    let mut frame = vec![0u8; HEADER_LEN];
+    let header = SbeHeader {
+        block_length: 0x0102,
+        template_id: 0x0304,
+        schema_id: 0x574B,
+        version: 1,
+    };
+    header.encode(&mut frame, 0, Endianness::Little).expect("fits");
+    let as_be = SbeHeader::decode(&frame, 0, Endianness::Big).expect("decodes");
+    assert_ne!(as_be.block_length, header.block_length);
+    assert_ne!(as_be.template_id, header.template_id);
+}
+
+/// The hostile-buffer contract on released artifacts: every decode
+/// refusal is `None`, never a panic, and refused writes change nothing.
+#[test]
+fn hostile_frames_are_none_not_panics() {
+    let frame = [0u8; HEADER_LEN - 1];
+    assert_eq!(SbeHeader::decode(&frame, 0, Endianness::Little), None);
+    let tiny = [7u8];
+    assert_eq!(enc_sbe::var_data_payload(&tiny, 0), None);
+    let mut one = [0u8; 1];
+    assert_eq!(write_u32(&mut one, 0, 5, Endianness::Big), None);
+    assert_eq!(one, [0u8; 1], "failed write untouched");
+}

@@ -1001,6 +1001,14 @@ criteria = "safe-to-deploy"
 version = "0.14.4"
 criteria = "safe-to-deploy"
 
+[[exemptions.enc-fixed]]
+version = "0.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.enc-sbe]]
+version = "0.1.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.encoding_rs]]
 version = "0.8.44"
 criteria = "safe-to-deploy"
@@ -4003,6 +4011,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.zune-core]]
 version = "0.5.3"
+criteria = "safe-to-deploy"
+
+[[exemptions.zune-core]]
+version = "0.5.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.zune-jpeg]]

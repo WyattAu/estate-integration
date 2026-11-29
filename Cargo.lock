@@ -2583,6 +2583,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "enc-fixed"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a69439ef950e55917a6f351079fbd0b81ed12485a10632ac4342b6bd1f8d3dea"
+
+[[package]]
+name = "enc-sbe"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bd3f16bb7ccb10eb98be25dacb6881f9bf879acdaac7f6047a918290905e704a"
+dependencies = [
+ "enc-fixed",
+]
+
+[[package]]
 name = "encoding_rs"
 version = "0.8.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2766,6 +2781,8 @@ dependencies = [
  "ds-ring",
  "dsp-core",
  "dsp-spectral",
+ "enc-fixed",
+ "enc-sbe",
  "envstack",
  "error-classify",
  "error-classify-derive",
@@ -11165,9 +11182,9 @@ dependencies = [
 
 [[package]]
 name = "zune-core"
-version = "0.5.3"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d56377fd46368984a170bc5aac5567e52ca5da874caa60bea39fcbca78fb658b"
+checksum = "c1a65ee146f41cb456b005bc898af3ab1495ded4ee61ac3637103f40ccacac18"
 
 [[package]]
 name = "zune-jpeg"
