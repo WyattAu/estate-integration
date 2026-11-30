@@ -182,6 +182,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9da65464bbe432d38d67b6d214bde47d0fba3a833f9fc033a14934b7031863d4"
 
 [[package]]
+name = "algo-stream"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3271977e5257d743d9311d087156386ce54dd139bbad8f025088a8d476f7ddf1"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "alloc-kit"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -889,9 +898,9 @@ dependencies = [
 
 [[package]]
 name = "brotli-decompressor"
-version = "6.4.0"
+version = "6.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "664148598c930650998ef56df301329ffe7b4cdb02d49b2a3fca3bcaf2185bcb"
+checksum = "50986a054f56ca3e15382f3c09abee2bf494c00311b238daae118a06bc1c15f1"
 dependencies = [
  "alloc-no-stdlib",
  "alloc-stdlib",
@@ -2736,6 +2745,7 @@ dependencies = [
  "algo-accum",
  "algo-rng",
  "algo-search",
+ "algo-stream",
  "alloc-kit",
  "ap-kit",
  "api-paginate",
@@ -4121,12 +4131,12 @@ dependencies = [
 
 [[package]]
 name = "imap-codec"
-version = "2.0.0-alpha.9"
+version = "2.0.0-alpha.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6d97d123085ef99031a01544307235eb189ecf23df66e37c41a046e3d6614b9f"
+checksum = "46448c53bb742528ca2ad03786bb11fe0327433ebeb978f208e6b9303513558c"
 dependencies = [
  "abnf-core",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "imap-types",
  "log",
@@ -4149,11 +4159,11 @@ dependencies = [
 
 [[package]]
 name = "imap-types"
-version = "2.0.0-alpha.7"
+version = "2.0.0-alpha.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "15aa08dfdb68ab0aa77bf3de6de5217bfcae4893f33573c8625be183fca621c8"
+checksum = "e481cf9ab998eeea7b4c6b0b638ca21751402340fbaa3932fca5576b4b95a819"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "bounded-static",
  "bounded-static-derive",
  "chrono",

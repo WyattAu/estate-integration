@@ -26,6 +26,7 @@ errcode = []
 # between crates, not to a moving dependency.
 algo-accum = "=0.2.1"
 algo-search = "=0.2.0"
+algo-stream = "=0.2.1"
 algo-rng = "=0.2.0"
 alloc-kit = "=0.1.0"
 ds-ring = "=0.2.0"

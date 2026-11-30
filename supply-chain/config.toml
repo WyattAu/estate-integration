@@ -97,6 +97,10 @@ criteria = "safe-to-deploy"
 version = "0.2.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.algo-stream]]
+version = "0.2.1"
+criteria = "safe-to-deploy"
+
 [[exemptions.alloc-kit]]
 version = "0.1.0"
 criteria = "safe-to-deploy"
@@ -395,6 +399,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.brotli-decompressor]]
 version = "6.4.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.brotli-decompressor]]
+version = "6.4.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.bs58]]

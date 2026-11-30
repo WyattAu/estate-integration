@@ -94,3 +94,46 @@ fn welford_and_lower_bound_match_references() {
         assert_eq!(got, std_ref, "target {target}");
     }
 }
+
+/// algo-stream: the nearest-rank contracts (integer-exact and float-q)
+/// on released artifacts, against the sorted samples the gate shapes use.
+#[test]
+fn algo_stream_rank_contracts() {
+    let mut samples: Vec<f64> = (0..1000).map(|i| (i * i) as f64 * 0.5).collect();
+    samples.sort_by(f64::total_cmp);
+    // integer-exact p99: rank ceil(1000 * 99/100) = 990 -> index 989
+    assert_eq!(
+        algo_stream::nearest_rank_index(1000, 99, 100),
+        Some(989),
+        "definition"
+    );
+    assert_eq!(
+        algo_stream::nearest_rank(&samples, 99, 100),
+        samples.get(989),
+        "integer-exact selection"
+    );
+    // float-q contract on the same slice
+    // p99.9 at 1000 samples: both contracts give rank 999 -> index 998
+    // (the float path: ceil(0.999*1000) = ceil(998.999...) = 999; the
+    // integer path: ceil(999) = 999).
+    let p999_float = algo_stream::nearest_rank_fraction(&samples, 0.999).expect("in range");
+    assert_eq!(Some(p999_float), samples.get(998), "float q at p99.9");
+    let p999_exact = algo_stream::nearest_rank(&samples, 999, 1_000).expect("in range");
+    assert_eq!(Some(p999_exact), samples.get(998), "integer-exact at p99.9");
+
+    // The two contracts agree on this slice across the whole percentile
+    // range (probed exhaustively at n=1000: every q from i/1000 selects
+    // the same sample both ways; the crate documents that float
+    // representability CAN diverge from the integer fraction - e.g. a q
+    // literal rounded one ulp low - which is why they are separate
+    // functions rather than one doing both).
+    for (num, den) in [(1, 1000), (100, 1000), (500, 1000), (990, 1000), (999, 1000)] {
+        let exact = algo_stream::nearest_rank(&samples, num, den).expect("non-empty");
+        let as_q = f64::from(num as u16) / f64::from(den as u16);
+        let float = algo_stream::nearest_rank_fraction(&samples, as_q).expect("in range");
+        assert_eq!(exact, float, "contracts agree at {num}/{den}");
+    }
+    // and the refusal edges
+    assert_eq!(algo_stream::nearest_rank_index(0, 99, 100), None);
+    assert_eq!(algo_stream::nearest_rank::<f64>(&[], 99, 100), None);
+}
