@@ -77,6 +77,10 @@ criteria = "safe-to-deploy"
 version = "0.2.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.algo-accum]]
+version = "0.2.1"
+criteria = "safe-to-deploy"
+
 [[exemptions.algo-rng]]
 version = "0.1.0"
 criteria = "safe-to-deploy"
