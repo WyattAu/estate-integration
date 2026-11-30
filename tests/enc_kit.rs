@@ -94,8 +94,7 @@ fn pipe_handoff_bounded_contracts() {
     assert_eq!(rx.try_pop(), None);
 
     // yield-backpressure: full hands the value back, nothing lost
-    let (tx, rx) =
-        pipe_handoff::Handoff::<u64, 2, pipe_handoff::YieldBackpressure>::new().split();
+    let (tx, rx) = pipe_handoff::Handoff::<u64, 2, pipe_handoff::YieldBackpressure>::new().split();
     assert_eq!(tx.offer(10), None);
     assert_eq!(tx.offer(11), None);
     assert_eq!(tx.offer(12), Some(12), "full: hands the value back");
