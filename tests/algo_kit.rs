@@ -127,7 +127,13 @@ fn algo_stream_rank_contracts() {
     // representability CAN diverge from the integer fraction - e.g. a q
     // literal rounded one ulp low - which is why they are separate
     // functions rather than one doing both).
-    for (num, den) in [(1, 1000), (100, 1000), (500, 1000), (990, 1000), (999, 1000)] {
+    for (num, den) in [
+        (1, 1000),
+        (100, 1000),
+        (500, 1000),
+        (990, 1000),
+        (999, 1000),
+    ] {
         let exact = algo_stream::nearest_rank(&samples, num, den).expect("non-empty");
         let as_q = f64::from(num as u16) / f64::from(den as u16);
         let float = algo_stream::nearest_rank_fraction(&samples, as_q).expect("in range");
