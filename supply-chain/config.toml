@@ -1249,6 +1249,10 @@ criteria = "safe-to-deploy"
 version = "0.8.12"
 criteria = "safe-to-deploy"
 
+[[exemptions.generator]]
+version = "0.8.13"
+criteria = "safe-to-deploy"
+
 [[exemptions.generic-array]]
 version = "0.14.9"
 criteria = "safe-to-deploy"
@@ -2271,6 +2275,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.pin-utils]]
 version = "0.1.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.pipe-handoff]]
+version = "0.1.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.pkcs1]]

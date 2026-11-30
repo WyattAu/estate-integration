@@ -78,3 +78,29 @@ fn hostile_frames_are_none_not_panics() {
     assert_eq!(write_u32(&mut one, 0, 5, Endianness::Big), None);
     assert_eq!(one, [0u8; 1], "failed write untouched");
 }
+
+/// pipe-handoff: the bounded handoff with type-level slow-side
+/// contracts, exact-pinned. Drop-oldest keeps the newest window under
+/// overload; yield-backpressure never loses a value.
+#[test]
+fn pipe_handoff_bounded_contracts() {
+    // drop-oldest: 2 slots, 5 offers -> newest 2 survive
+    let (tx, rx) = pipe_handoff::Handoff::<u64, 2, pipe_handoff::DropOldest>::new().split();
+    for v in 0..5u64 {
+        assert_eq!(tx.offer(v), None, "drop-oldest accepts");
+    }
+    assert_eq!(rx.try_pop(), Some(3), "oldest survivor");
+    assert_eq!(rx.try_pop(), Some(4), "newest");
+    assert_eq!(rx.try_pop(), None);
+
+    // yield-backpressure: full hands the value back, nothing lost
+    let (tx, rx) =
+        pipe_handoff::Handoff::<u64, 2, pipe_handoff::YieldBackpressure>::new().split();
+    assert_eq!(tx.offer(10), None);
+    assert_eq!(tx.offer(11), None);
+    assert_eq!(tx.offer(12), Some(12), "full: hands the value back");
+    assert_eq!(rx.try_pop(), Some(10));
+    assert_eq!(tx.offer(12), None, "space after the pop");
+    assert_eq!(rx.try_pop(), Some(11));
+    assert_eq!(rx.try_pop(), Some(12));
+}

@@ -32,6 +32,7 @@ alloc-kit = "=0.1.0"
 ds-ring = "=0.2.0"
 type-fixed = "=0.1.0"
 enc-fixed = "=0.1.0"
+pipe-handoff = "=0.1.0"
 enc-sbe = "=0.1.0"
 salting = "=2.0.1"
 tokenkit = { version = "=1.0.1", features = ["revocation", "rotation"] }
