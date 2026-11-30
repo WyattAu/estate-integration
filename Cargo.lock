@@ -144,7 +144,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -163,9 +162,9 @@ dependencies = [
 
 [[package]]
 name = "algo-accum"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "daebf03845304e3a5a731a63f872126784da55d0f517257de853fc7387afcd3d"
+checksum = "4bee5fb762e49929e9750f792fdcc518d3804a3f56d004f7adbf99e555bed187"
 dependencies = [
  "libm",
 ]
@@ -8552,7 +8551,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
