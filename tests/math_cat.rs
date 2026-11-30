@@ -7,7 +7,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use math_cat::laws;
-use math_cat::{compose_inj, id_inj, pair_inj, Group, Injective, Monoid, Semigroup};
+use math_cat::{compose_inj, id_inj, pair_inj, Group, Monoid, Semigroup};
 
 /// A composition-local group: wrapping u64 addition. The law harness
 /// REJECTED the first draft of this instance (saturating addition
