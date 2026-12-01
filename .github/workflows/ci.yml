@@ -5,6 +5,29 @@ on:
   pull_request:
 
 jobs:
+  # D-3xx: the twice-bitten prerelease-drift incident class (imap chain,
+  # 2026-11-29/30). A full generate-lockfile silently moves prerelease
+  # deps; this gate fails on any prerelease move vs the committed
+  # baseline, and the fix is a targeted cargo update -p or an explicit
+  # baseline re-record with the dependency bump.
+  lock-drift:
+    name: lock prerelease drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: check out engineering-standards (the gate scripts)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      - name: lock prerelease drift vs baseline
+        run: python3 .standards/scripts/check-lock-drift.py --lock Cargo.lock --baseline .lock-drift-baseline.json
+
   quality:
     uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@main
     with:
