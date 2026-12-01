@@ -35,6 +35,8 @@ enc-fixed = "=0.1.0"
 pipe-handoff = "=0.1.0"
 pipe-async = "=0.1.0"
 math-cat = { version = "=0.1.0", features = ["laws"] }
+hash-fast = "=0.1.0"
+hash-gear = "=0.1.0"
 enc-sbe = "=0.1.0"
 salting = "=2.0.1"
 tokenkit = { version = "=1.0.1", features = ["revocation", "rotation"] }

@@ -146,3 +146,39 @@ fn pipe_async_bounded_and_close() {
     let recv = pin!(channel.recv());
     assert!(matches!(recv.poll(&mut cx), Poll::Ready(None)));
 }
+
+/// hash-kit: the streaming-correct map hash and the Gear rolling
+/// window, exact-pinned. Split-write equivalence is the correctness
+/// contract (hashing fields piecewise == hashing the whole), and the
+/// Gear window-locality property is what makes CDC boundaries
+/// resynchronize.
+#[test]
+fn hash_kit_contracts() {
+    // split-write equivalence across a boundary-straddling split
+    let payload: Vec<u8> = (0..48u8).collect();
+    use core::hash::Hasher as _;
+    let mut h = hash_fast::FastHasher::new();
+    h.write(&payload[..20]);
+    h.write(&payload[20..]);
+    assert_eq!(
+        h.finish(),
+        hash_fast::hash64(&payload),
+        "streamed == one-shot"
+    );
+
+    // determinism across instances
+    assert_eq!(hash_fast::hash64(&payload), hash_fast::hash64(&payload));
+
+    // Gear: 64-byte window locality - the fingerprint of a 100-byte
+    // stream equals the fingerprint of just its trailing 64 bytes
+    let table = hash_gear::GearTable::default_table();
+    let stream: Vec<u8> = (0..100u8).collect();
+    let mut full = hash_gear::GearHash::new();
+    full.push_slice(&table, &stream);
+    let mut tail = hash_gear::GearHash::new();
+    tail.push_slice(&table, &stream[36..]);
+    assert_eq!(full.fp(), tail.fp(), "64-byte window is the whole state");
+
+    // boundary determinism under a mask
+    assert_eq!(full.boundary(0xF), full.fp() & 0xF == 0);
+}
