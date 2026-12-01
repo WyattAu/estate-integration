@@ -64,3 +64,41 @@ fn injective_witness_chain_on_local_types() {
     assert_eq!((a, b, c, d), (11, 11, 11, 11), "witness chain round-trips");
     assert_eq!(composed.depth(), 3);
 }
+
+/// num-linalg: solve on a composition-local system, residual bound
+/// pinned, inverse reconstructs the identity - the crate's accuracy
+/// claim, exercised on released artifacts.
+#[test]
+fn num_linalg_solve_accuracy() {
+    // 3x3 non-singular system (hand-checked: x = [1, 1, 1])
+    let a = [4.0, 1.0, 2.0, 1.0, 5.0, 3.0, 2.0, 3.0, 6.0];
+    let b = [7.0, 9.0, 11.0];
+    let x = num_linalg::solve(&a, &b, 3).expect("non-singular");
+    let r = num_linalg::residual_inf(&a, &x, &b, 3).expect("shapes ok");
+    assert!(r <= 1e-9, "residual {r} > 1e-9");
+
+    let inv = num_linalg::inverse(&a, 3).expect("non-singular");
+    let identity = num_linalg::matmul(&a, &inv, 3).expect("shapes ok");
+    for (idx, want) in [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+        .into_iter()
+        .enumerate()
+    {
+        assert!(
+            (identity[idx] - want).abs() <= 1e-9,
+            "A·A⁻¹[{idx}] = {}",
+            identity[idx]
+        );
+    }
+
+    // cholesky on a constructed-SPD 2x2
+    let spd = [4.0, 2.0, 2.0, 3.0]; // positive definite
+    let l = num_linalg::cholesky(&spd, 2).expect("SPD");
+    // L = [[2, 0], [1, sqrt(2)]]
+    assert_eq!(l[0], 2.0);
+    assert!((l[3] - (2.0f64).sqrt()).abs() <= 1e-12);
+    // singular system refused
+    assert_eq!(
+        num_linalg::solve(&[1.0, 2.0, 2.0, 4.0], &[1.0, 2.0], 2),
+        None
+    );
+}
