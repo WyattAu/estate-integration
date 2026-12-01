@@ -103,3 +103,46 @@ fn pipe_handoff_bounded_contracts() {
     assert_eq!(rx.try_pop(), Some(11));
     assert_eq!(rx.try_pop(), Some(12));
 }
+
+/// pipe-async: the runtime-portable async half, exact-pinned. The
+/// bounded backpressure contract on a single thread: send parks (via
+/// Pending) when the channel is full; a close resolves parked recv
+/// futures to None; and send-after-close hands the value back.
+#[test]
+fn pipe_async_bounded_and_close() {
+    use pipe_async::AsyncChannel;
+    use std::future::Future;
+    use std::pin::pin;
+    use std::task::{Context, Poll, Waker};
+
+    let waker = &Waker::noop();
+    let mut cx = Context::from_waker(waker);
+
+    // CAP 2: the third send parks (Pending), the first pop un-parks it
+    let channel = AsyncChannel::<u64, 2>::new();
+    let send = pin!(channel.send(0));
+    assert!(matches!(send.poll(&mut cx), Poll::Ready(Ok(()))));
+    let send = pin!(channel.send(1));
+    assert!(matches!(send.poll(&mut cx), Poll::Ready(Ok(()))));
+    let send = pin!(channel.send(2));
+    assert!(matches!(send.poll(&mut cx), Poll::Pending), "full: parks");
+    assert_eq!(channel.len(), 2, "the parked send stored nothing");
+    let recv = pin!(channel.recv());
+    assert!(matches!(recv.poll(&mut cx), Poll::Ready(Some(0))));
+    // the parked send from before is a future we dropped - its value 2
+    // was dropped with it, which is the documented must_use contract
+    let send = pin!(channel.send(2));
+    assert!(matches!(send.poll(&mut cx), Poll::Ready(Ok(()))));
+    assert_eq!(channel.len(), 2);
+
+    // close while values remain: drain first, then None; send fails
+    channel.close();
+    let recv = pin!(channel.recv());
+    assert!(matches!(recv.poll(&mut cx), Poll::Ready(Some(1))));
+    let send = pin!(channel.send(99));
+    assert!(matches!(send.poll(&mut cx), Poll::Ready(Err(99))));
+    let recv = pin!(channel.recv());
+    assert!(matches!(recv.poll(&mut cx), Poll::Ready(Some(2))));
+    let recv = pin!(channel.recv());
+    assert!(matches!(recv.poll(&mut cx), Poll::Ready(None)));
+}
