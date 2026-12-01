@@ -2848,6 +2848,7 @@ dependencies = [
  "mail-sync-kit",
  "mailkit",
  "math-cat",
+ "math-graph",
  "media-kit",
  "metrics-kit",
  "model-router",
@@ -5125,6 +5126,12 @@ checksum = "ee01c68f9e8d29d08539c88321c0fbbd656783848354cf166f32d214355f497e"
 dependencies = [
  "proptest",
 ]
+
+[[package]]
+name = "math-graph"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c63c8644030e3fb8980600a5668a5b6094073a049f85668d0d310ce8851649c9"
 
 [[package]]
 name = "maybe-owned"

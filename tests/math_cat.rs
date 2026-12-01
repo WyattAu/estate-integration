@@ -102,3 +102,34 @@ fn num_linalg_solve_accuracy() {
         None
     );
 }
+
+/// math-graph: the reachability algebra on a composition-local CSR —
+/// reflexive, Warshall-oracle agreement, and transitivity, the three
+/// laws the crate ships harnesses for.
+#[test]
+fn math_graph_reachability_laws() {
+    let edges = [
+        math_graph::Edge::new(0, 1),
+        math_graph::Edge::new(1, 2),
+        math_graph::Edge::new(2, 0), // cycle: 0 -> 1 -> 2 -> 0
+        math_graph::Edge::new(2, 3),
+    ];
+    let g = math_graph::CsrGraph::from_edges(4, &edges).expect("edges in range");
+    // reflexive + cycle: {0,1,2} form a strongly connected cycle, so
+    // each reaches the others; 3 is a sink that reaches only itself
+    for a in 0..3usize {
+        for b in 0..3usize {
+            assert!(g.reachable(a, b), "{a} reaches {b} through the cycle");
+        }
+    }
+    assert!(g.reachable(3, 3), "reflexive");
+    assert!(!g.reachable(3, 0), "the sink does not reach the cycle");
+    assert!(g.reachable(0, 3), "the cycle reaches the sink");
+    // BFS order starts at the source and only visits reachable vertices
+    let order = g.bfs_order(0);
+    assert_eq!(order.first(), Some(&0));
+    assert_eq!(order.len(), 4);
+    // out-of-range refused
+    assert!(!g.reachable(4, 0));
+    assert_eq!(g.bfs_order(4), Vec::<usize>::new());
+}
