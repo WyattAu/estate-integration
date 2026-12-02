@@ -133,3 +133,22 @@ fn math_graph_reachability_laws() {
     assert!(!g.reachable(4, 0));
     assert_eq!(g.bfs_order(4), Vec::<usize>::new());
 }
+
+/// test-kit + bench-kit: the rigor-aid leaves. busy_block_on drives
+/// the pipe-async channel (the probe that estate async tests kept
+/// copy-pasting), and the bench fixtures are deterministic.
+#[test]
+fn rigor_aid_kits() {
+    use bench_kit as fixtures;
+    use test_kit::busy_block_on;
+
+    // determinism of the fixture builders (the iai-counter contract)
+    let a = fixtures::bytes(64, 7);
+    let b = fixtures::bytes(64, 7);
+    assert_eq!(a, b, "deterministic fixtures");
+    assert_ne!(a, fixtures::bytes(64, 1), "stride is load-bearing");
+
+    // busy_block_on drives a resolved async block on this thread
+    let out = busy_block_on(async { 21u64 * 2 });
+    assert_eq!(out, 42);
+}

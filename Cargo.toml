@@ -36,6 +36,8 @@ pipe-handoff = "=0.1.0"
 pipe-async = "=0.1.0"
 math-cat = { version = "=0.1.0", features = ["laws"] }
 math-graph = "=0.1.0"
+test-kit = { version = "=0.1.0", features = [] }
+bench-kit = "=0.1.0"
 hash-fast = "=0.1.0"
 hash-gear = "=0.1.0"
 num-linalg = "=0.1.0"
