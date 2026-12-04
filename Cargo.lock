@@ -144,7 +144,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -2374,6 +2373,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 
 [[package]]
+name = "ds-arena"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2dcf997aa62536361f995e40126c6126c76e8357acc7b4464dd7e96ff2aad99"
+dependencies = [
+ "bytemuck",
+]
+
+[[package]]
+name = "ds-mpmc"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82d5d28605e8d3b3a6d1b5341c8faf224a36c83ad2bdbb922e7a5cdc7e28f7e9"
+
+[[package]]
 name = "ds-ring"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2815,6 +2829,8 @@ dependencies = [
  "docs-symbols",
  "docs-witness",
  "double-entry",
+ "ds-arena",
+ "ds-mpmc",
  "ds-ring",
  "dsp-core",
  "dsp-spectral",
@@ -8695,7 +8711,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
