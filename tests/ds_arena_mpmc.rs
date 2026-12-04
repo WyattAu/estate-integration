@@ -38,17 +38,13 @@ fn arena_carves_within_budget_and_reset_reclaims() {
     // Budget is a hard wall: a carve larger than the remainder is
     // refused, never over-committed.
     assert!(arena.alloc(1024, 8).is_none());
-    assert_eq!(
-        arena.live(),
-        64 + 256,
-        "a refused carve does not move live"
-    );
+    assert_eq!(arena.live(), 64 + 256, "a refused carve does not move live");
 
     // Reset: chunks drop except the first (warm start), the cursor
     // rewinds, and live returns to zero.
     arena.reset();
     assert_eq!(arena.live(), 0, "reset reclaims everything live");
-    let mut c = arena.alloc(1024, 8).expect("budget available again");
+    let c = arena.alloc(1024, 8).expect("budget available again");
     c.fill(0xCC);
     assert_eq!(c[0], 0xCC, "post-reset carve is usable");
 }
