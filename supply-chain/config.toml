@@ -982,7 +982,7 @@ version = "0.4.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.fetch-kit]]
-version = "0.2.3"
+version = "0.2.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.ff]]
@@ -1642,7 +1642,7 @@ version = "0.7.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.loop-retry]]
-version = "0.1.1"
+version = "0.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.lru]]
