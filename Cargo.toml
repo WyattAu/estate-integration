@@ -46,7 +46,7 @@ num-linalg = "=0.1.0"
 enc-sbe = "=0.1.0"
 salting = "=2.0.1"
 tokenkit = { version = "=1.0.1", features = ["revocation", "rotation"] }
-validkit = "=1.3.3"
+validkit = "=1.4.0"
 barbican = "=0.2.4"
 # 2.0.0 → 2.0.1 (round 3): test-only release over 2.0.0; current exact pin.
 # NOTE: the `timeout` feature is deliberately OFF — see tests/outbox_dispatch.rs
@@ -55,15 +55,15 @@ barbican = "=0.2.4"
 # `timeout` feature anywhere in the graph breaks outbox-kit's build.
 breaker = { version = "=2.0.2", features = ["tower"] }
 healthkit = { version = "=1.3.2", features = ["axum"] }
-throttle-kit = { version = "=3.0.0", features = ["in-memory", "tower"] }
+throttle-kit = { version = "=3.1.1", features = ["in-memory", "tower"] }
 otelkit = "=3.0.1"
 mailkit = { version = "=1.0.0", features = ["resend", "sendgrid"] }
 sieve-kit = "=0.2.2"
 media-kit = "=1.0.0"
 blobkit = { version = "=0.4.3", features = ["memory", "std", "serde"] }
-cas-kit = { version = "=1.0.0", features = ["tokio"] }
+cas-kit = { version = "=1.0.1", features = ["tokio"] }
 mail-sync-kit = "=0.1.2"
-eventbus-kit = { version = "=1.0.0", features = ["sqlite"] }
+eventbus-kit = { version = "=1.0.1", features = ["sqlite"] }
 resilient-fetch = { version = "=0.1.1", features = ["circuit-breaker", "json"] }
 # NOTE: `retry-backoff` was pinned here from round 1 and never used by any
 # suite. It resolves to bk-rs/retry-rs, a *third-party* crate (8.6k
@@ -77,7 +77,7 @@ loop-retry = "=0.1.1"                          # round 6 (transitive via fetch-k
 
 # --- round 3: dogfooding the 2026-09-16 kit wave -----------------------------
 # Each pin names the suite that exercises it (tests/).
-config-kit = "=1.0.0"                        # tests/config_secrets.rs
+config-kit = "=1.0.1"                        # tests/config_secrets.rs
 idempotency-kit = "=1.0.1"                   # tests/idempotent_webhook.rs (default: memory)
 # outbox-kit 0.2.0 — the pin that used to be held at 0.1.0. ledger-kit
 # 0.1.1 declares `outbox-kit = "^0.2"`, so one graph now holds a single
@@ -86,7 +86,7 @@ idempotency-kit = "=1.0.1"                   # tests/idempotent_webhook.rs (defa
 outbox-kit = "=0.2.2"                        # tests/outbox_dispatch.rs (default: memory+dispatch)
 percentile-kit = "=1.0.0"                    # tests/percentile_report.rs (default: tracker+report)
 chaos-kit = "=0.1.2"                         # tests/chaos_resilience.rs (default: tower+tokio-test)
-metrics-kit = "=1.0.0"                       # tests/metrics_scrape.rs
+metrics-kit = "=1.0.1"                       # tests/metrics_scrape.rs
 # HELD at 1.1.2 (cycle 13, iteration 3): 2.2.3's published lib does not
 # compile under its own declared hmac 0.13 stack (the ct_eq call predates
 # the hybrid-array migration; the fix is on webhookkit main, commit
@@ -105,11 +105,11 @@ worker-kit = { version = "=0.3.2", default-features = false, features = ["leader
 shutdown-kit = "=0.3.3"                      # tests/worker_supervisor_drain.rs (ShutdownGuard)
 
 # --- round 5: estate-integration composition round ---------------------------
-clock-kit = { version = "=0.1.1", features = ["tsc"] }  # tests/clock_precision.rs, tests/hw_pinned_hotpath.rs (`tsc`: hardware-counter reads behind calibration)
+clock-kit = { version = "=0.1.2", features = ["tsc"] }  # tests/clock_precision.rs, tests/hw_pinned_hotpath.rs (`tsc`: hardware-counter reads behind calibration)
 book-kit = "=0.1.1"                          # tests/book_feed.rs
 wire-kit = "=0.1.1"                          # tests/book_feed.rs
 hw-kit = { version = "=0.1.1", features = ["libc"] }    # tests/hw_pinned_hotpath.rs (`libc`: sched_setaffinity pinning)
-uring-kit = "=0.1.1"                         # tests/uring_proxy.rs
+uring-kit = "=0.1.5"                         # tests/uring_proxy.rs
 ledger-kit = "=1.0.2"                        # tests/ledger_settlement.rs (default: audit+outbox), tests/money_stack.rs
 
 # --- round 6: the accounting core -------------------------------------------
@@ -150,8 +150,8 @@ decimal-money = "=1.1.2"                      # tests/money_stack.rs
 # graph held two majors of the estate's money crate and `Price::gross()`
 # could not be handed to `Ledger::post` — see the README round-7 finding.
 billing-kit = "=0.2.1"                        # tests/money_stack.rs (default: serde)
-sheet-engine = "=0.1.1"                       # tests/money_stack.rs (formula-driven report), tests/spreadsheet_engine.rs (engine + recalc)
-sheet-core = "=0.1.1"                         # tests/money_stack.rs (cell vocabulary)
+sheet-engine = "=0.1.2"                       # tests/money_stack.rs (formula-driven report), tests/spreadsheet_engine.rs (engine + recalc)
+sheet-core = "=0.1.2"                         # tests/money_stack.rs (cell vocabulary)
 formula-lang = "=0.1.3"                       # tests/money_stack.rs (Value), tests/spreadsheet_engine.rs (is_volatile predicate)
 rust_decimal = "1"                            # tests/money_stack.rs (dec! / Decimal)
 
@@ -202,7 +202,7 @@ uuid = { version = "1", features = ["v7", "serde"] }  # tests/api_errors.rs (typ
 # `chrono` gates `FlagChange::now`; without it a change record has to be
 # built with an explicit timestamp, so the suite takes the feature to pin the
 # clock-stamping path.
-flag-kit = { version = "=1.0.0", features = ["chrono"] }  # tests/flags_and_lifecycle.rs (deterministic rollout; `chrono` gates FlagChange::now)
+flag-kit = { version = "=2.0.0", features = ["chrono"] }  # tests/flags_and_lifecycle.rs (deterministic rollout; `chrono` gates FlagChange::now)
 pid-manager = "=0.1.0"                   # tests/flags_and_lifecycle.rs (lock ownership + staleness)
 otel-stack = "=0.3.0"                    # tests/flags_and_lifecycle.rs (telemetry facade defaults)
 envstack = "=1.0.1"                      # tests/flags_and_lifecycle.rs (layer precedence)
@@ -232,7 +232,7 @@ http = "1"                                   # `http::Extensions` in fetch-kit's
 # The automotive calibration pipeline: A2L description + DBC bit layout +
 # CAN wire + XCP protocol, composed in tests/calibration_stack.rs.
 a2l-parse = "=0.1.2"                         # tests/calibration_stack.rs (no_std, zero deps)
-dbc-parse = "=0.1.2"                         # tests/calibration_stack.rs (no_std, zero deps)
+dbc-parse = "=0.1.3"                         # tests/calibration_stack.rs (no_std, zero deps)
 can-core = "=0.1.1"                          # tests/calibration_stack.rs (no_std; thiserror)
 xcp-core = "=0.1.1"                          # tests/calibration_stack.rs (no_std; can-core + thiserror)
 # The L2 calibration layer over the four substrate crates above.
@@ -301,9 +301,9 @@ ui-text-edit = { version = "=0.1.2", features = ["a11y"] }  # tests/text_field.r
 # 0.37, so it composes here and not in chisel-doc (which pins 0.36); that is
 # the one-crate-per-toolkit-major rule from ADR-0005 in practice.
 theme-kit = "=0.1.1"                       # tests/ui_semantics.rs (L1 tokens)
-color-kit = "=0.1.1"                       # tests/ui_semantics.rs (L0 colour)
+color-kit = "=0.1.2"                       # tests/ui_semantics.rs (L0 colour)
 theme-egui = "=0.1.1"                      # tests/ui_semantics.rs (L2 lowering)
-docs-core = "=0.3.0"                       # tests/ui_semantics.rs (L2 docs)
+docs-core = "=0.3.1"                       # tests/ui_semantics.rs (L2 docs)
 # The docs extension program, published 2026-11-10/11: four capability
 # crates + the L3 compiler that composes them. Composed the week they
 # shipped, per ADR-0005: per-crate tests prove each crate alone, and

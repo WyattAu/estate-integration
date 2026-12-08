@@ -48,7 +48,8 @@ use uring_kit::engine::Engine as _;
 use uring_kit::{net, BufferPool, Op, Token, UringEngine};
 
 /// The fixed registered-buffer slot the single-connection proxy uses.
-const SLOT: u32 = 0;
+/// (`Token` packs the slot as u16; the engine/pool APIs take u32.)
+const SLOT: u16 = 0;
 /// Payload terminator — a complete request is one `\n`-terminated line.
 const REQUEST_END: u8 = b'\n';
 
@@ -207,7 +208,7 @@ fn run_proxy(
                         Ok(n) => {
                             // Each ReadFixed completion lands its bytes at
                             // the slot start; accumulate them in order.
-                            request.extend_from_slice(&pool.slot(SLOT)[..n as usize]);
+                            request.extend_from_slice(&pool.slot(u32::from(SLOT))[..n as usize]);
                             if request.contains(&REQUEST_END) {
                                 let line = String::from_utf8_lossy(
                                     request.split(|b| *b == REQUEST_END).next().unwrap_or(&[]),
@@ -216,13 +217,13 @@ fn run_proxy(
                                 let close_fd = *fd;
                                 match gate.decide(&line) {
                                     Decision::Respond(text) => {
-                                        let out = pool.slot_mut(SLOT);
+                                        let out = pool.slot_mut(u32::from(SLOT));
                                         let len = text.len().min(out.len());
                                         out[..len].copy_from_slice(&text.as_bytes()[..len]);
                                         if let Err(err) = engine.write(
                                             Token::new(Op::Write, SLOT, 2, 0),
                                             close_fd,
-                                            SLOT,
+                                            u32::from(SLOT),
                                             len,
                                             0,
                                         ) {
@@ -240,7 +241,11 @@ fn run_proxy(
                                 // Partial line: re-submit the read.
                                 let close_fd = *fd;
                                 if engine
-                                    .read(Token::new(Op::Read, SLOT, 1, 0), close_fd, SLOT)
+                                    .read(
+                                        Token::new(Op::Read, SLOT, 1, 0),
+                                        close_fd,
+                                        u32::from(SLOT),
+                                    )
                                     .is_err()
                                 {
                                     conn = None;
@@ -281,7 +286,7 @@ fn run_proxy(
             Ok(Some((fd, _peer))) => {
                 conn = Some((fd, Vec::with_capacity(64)));
                 if engine
-                    .read(Token::new(Op::Read, SLOT, 1, 0), fd, SLOT)
+                    .read(Token::new(Op::Read, SLOT, 1, 0), fd, u32::from(SLOT))
                     .is_err()
                 {
                     conn = None;

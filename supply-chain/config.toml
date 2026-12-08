@@ -426,7 +426,7 @@ version = "3.4.6"
 criteria = "safe-to-deploy"
 
 [[exemptions.cas-kit]]
-version = "1.0.0"
+version = "1.0.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.cc]]
@@ -514,7 +514,7 @@ version = "1.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.clock-kit]]
-version = "0.1.1"
+version = "0.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.cmake]]
@@ -530,7 +530,7 @@ version = "0.3.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.color-kit]]
-version = "0.1.1"
+version = "0.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.color_quant]]
@@ -558,7 +558,7 @@ version = "0.4.34"
 criteria = "safe-to-deploy"
 
 [[exemptions.config-kit]]
-version = "1.0.0"
+version = "1.0.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.const-oid]]
@@ -706,7 +706,7 @@ version = "0.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.dbc-parse]]
-version = "0.1.2"
+version = "0.1.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.deadpool]]
@@ -766,7 +766,7 @@ version = "0.7.10"
 criteria = "safe-to-deploy"
 
 [[exemptions.docs-core]]
-version = "0.3.0"
+version = "0.3.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.docs-pipeline]]
@@ -954,7 +954,7 @@ version = "0.5.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.eventbus-kit]]
-version = "1.0.0"
+version = "1.0.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.exponential-backoff]]
@@ -1006,7 +1006,7 @@ version = "0.5.9"
 criteria = "safe-to-deploy"
 
 [[exemptions.flag-kit]]
-version = "1.0.0"
+version = "2.0.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.flate2]]
@@ -1718,7 +1718,7 @@ version = "0.9.12"
 criteria = "safe-to-deploy"
 
 [[exemptions.metrics-kit]]
-version = "1.0.0"
+version = "1.0.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.micromap]]
@@ -2602,11 +2602,11 @@ version = "0.1.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.sheet-core]]
-version = "0.1.1"
+version = "0.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.sheet-engine]]
-version = "0.1.1"
+version = "0.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.sheet-xlsx]]
@@ -2885,6 +2885,10 @@ criteria = "safe-to-deploy"
 version = "0.1.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.text-kit]]
+version = "0.1.1"
+criteria = "safe-to-deploy"
+
 [[exemptions.theme-egui]]
 version = "0.1.1"
 criteria = "safe-to-deploy"
@@ -2914,7 +2918,7 @@ version = "1.1.10"
 criteria = "safe-to-deploy"
 
 [[exemptions.throttle-kit]]
-version = "3.0.0"
+version = "3.1.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.time]]
@@ -3194,7 +3198,7 @@ version = "0.9.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.uring-kit]]
-version = "0.1.1"
+version = "0.1.5"
 criteria = "safe-to-deploy"
 
 [[exemptions.url]]
@@ -3226,7 +3230,7 @@ version = "0.8.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.validkit]]
-version = "1.3.3"
+version = "1.4.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.validkit-derive]]
