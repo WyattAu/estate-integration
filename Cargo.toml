@@ -73,7 +73,7 @@ resilient-fetch = { version = "=0.1.1", features = ["circuit-breaker", "json"] }
 # does own went uncomposed. Dropped the phantom; loop-retry is exercised
 # transitively through fetch-kit's retry feature and is a Round-6 target
 # for a direct suite.
-loop-retry = "=0.1.1"                          # round 6 (transitive via fetch-kit retry)
+loop-retry = "=0.2.0"                          # round 6 (transitive via fetch-kit retry)
 
 # --- round 3: dogfooding the 2026-09-16 kit wave -----------------------------
 # Each pin names the suite that exercises it (tests/).
@@ -217,7 +217,7 @@ oauth-toolkit = "=0.4.2"                 # tests/crypto_auth.rs (PKCE vs RFC 763
 multi-chain-wallet = "=0.3.1"            # tests/crypto_auth.rs (key derivation)
 rust_decimal_macros = "1"                     # tests/money_stack.rs (dec!)
 policy-kit = "=0.1.1"                        # tests/policy_gateway.rs (default: json)
-fetch-kit = "=0.2.3"                         # tests/policy_gateway.rs (default: json+rustls-tls+retry — hermetic)
+fetch-kit = "=0.2.4"                         # tests/policy_gateway.rs (default: json+rustls-tls+retry — hermetic)
 # tests/policy_gateway.rs: fetch-kit 0.2.0's native middleware stack is
 # built on reqwest 0.13, while the workspace's other reqwest consumers
 # (axum-stack-era suites, wiremock hosts) stay on 0.12 — the two majors
