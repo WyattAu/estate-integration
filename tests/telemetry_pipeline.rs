@@ -179,6 +179,10 @@ fn budget_row<const N: usize>(metric: &str, tracker: &PercentileTracker<N>) -> B
         p50_budget: Some(P50_BUDGET_MS),
         p99_observed: p99,
         p99_budget: Some(P99_BUDGET_MS),
+        p999_observed: tracker.p999(),
+        p999_budget: None,
+        p9999_observed: tracker.p9999(),
+        p9999_budget: None,
         regression_pct: worst,
         pass: worst <= 0.0,
     }
