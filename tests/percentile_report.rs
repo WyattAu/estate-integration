@@ -85,14 +85,14 @@ fn render_markdown_row_snapshot() {
 
     let row = tracker.render_markdown("µs");
     assert!(
-        row.starts_with("| P50 (µs) | P99 (µs) | P99.9 (µs) | Max (µs) | N |"),
+        row.starts_with("| P50 (µs) | P99 (µs) | P99.9 (µs) | P99.99 (µs) | Max (µs) | N |"),
         "header must match the documented shape: {row}"
     );
-    assert!(row.contains("\n|---|---|---|---|---|\n"), "{row}");
+    assert!(row.contains("\n|---|---|---|---|---|---|\n"), "{row}");
 
-    // Cell snapshot: P50 = rank ceil(0.5*40) = 20 → 918.00; P99/P99.9/Max
-    // all land on rank 40 at n = 40 → 7304.00; N = 40.
-    let expected_tail = "| 918.00 | 7304.00 | 7304.00 | 7304.00 | 40 |";
+    // Cell snapshot: P50 = rank ceil(0.5*40) = 20 → 918.00; P99/P99.9/
+    // P99.99/Max all land on rank 40 at n = 40 → 7304.00; N = 40.
+    let expected_tail = "| 918.00 | 7304.00 | 7304.00 | 7304.00 | 7304.00 | 40 |";
     assert!(
         row.ends_with(expected_tail),
         "{row}\nexpected tail: {expected_tail}"
@@ -102,9 +102,9 @@ fn render_markdown_row_snapshot() {
     let empty = PercentileTracker::<8>::new();
     assert_eq!(
         empty.render_markdown("ms"),
-        "| P50 (ms) | P99 (ms) | P99.9 (ms) | Max (ms) | N |\n\
-         |---|---|---|---|---|\n\
-         | - | - | - | - | 0 |"
+        "| P50 (ms) | P99 (ms) | P99.9 (ms) | P99.99 (ms) | Max (ms) | N |\n\
+         |---|---|---|---|---|---|\n\
+         | - | - | - | - | - | 0 |"
     );
 }
 
@@ -178,12 +178,13 @@ fn criterion_budget_gate_passes_within_budget() {
     assert!(row.pass);
     assert!(row.regression_pct < 0.0, "both cells have headroom");
 
-    // The rendered table is the README budget table, verbatim shape.
+    // The rendered table is the README budget table, verbatim shape
+    // (percentile-kit 1.1 adds the P99.9/P99.99 columns).
     assert_eq!(
         report.to_markdown(),
-        "| Metric | P50 | P99 | Regression | Status |\n\
-         |---|---|---|---|---|\n\
-         | webhook_verify_hmac | 98.00 / ≤100.00 | 324.00 / ≤350.00 | -2.0% | PASS |"
+        "| Metric | P50 | P99 | P99.9 | P99.99 | Regression | Status |\n\
+         |---|---|---|---|---|---|---|\n\
+         | webhook_verify_hmac | 98.00 / ≤100.00 | 324.00 / ≤350.00 | 324.00 / — | 324.00 / — | -2.0% | PASS |"
     );
     report.ensure_pass().expect("green build passes the gate");
 }
@@ -243,7 +244,7 @@ fn budget_toml_rejects_unknown_keys() {
     let budgets_path = dir.path().join("percentile-budgets.toml");
     std::fs::write(
         &budgets_path,
-        "[[budget]]\nmetric = \"m\"\np50 = 1.0\np999 = 9.0\nmax_regression_pct = 5.0\n",
+        "[[budget]]\nmetric = \"m\"\np50 = 1.0\nbogus_key = 9.0\nmax_regression_pct = 5.0\n",
     )
     .expect("write budgets");
     let err = percentile_kit::check_budgets(&budgets_path, dir.path())
