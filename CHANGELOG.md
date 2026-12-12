@@ -6,6 +6,7 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
 ## [Unreleased]
 
 ### Added
+
 - Round-5 composition suites: ten flows proving the consumer-less
   crates compose (all exact-pinned at their published versions, verified
   via the crates.io API):
@@ -73,6 +74,7 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
   uring-kit's accept retrieve/re-arm wrinkle.
 
 ### Changed
+
 - Round-4 dogfooding suites for the 2026-09-25 wave:
   - `tests/telemetry_bootstrap.rs`: telemetry-init one-call bootstrap
     with a metrics budget → register counter/gauge/histogram through
@@ -113,7 +115,8 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
     registry, rendered and validated as Prometheus 0.0.4 by an inline
     parser.
 
-### Changed
+### Changed (vet gate)
+
 - CI: adopt the org-level `cargo vet` gate: the shared rust-kit workflow
   gained an unconditional `vet` job after round 3; the store is
   bootstrapped with `cargo vet init` (current lockfile as the vetted
@@ -141,6 +144,7 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
 ## [0.1.0] - 2026-09-12
 
 ### Added
+
 - `tests/auth_stack.rs`: register (validkit email → salting Argon2id+pepper
   hash) → login (verify → tokenkit JWT mint) → authenticated request
   (decode + revocation check); wrong-password, expired-token,

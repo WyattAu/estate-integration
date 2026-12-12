@@ -232,8 +232,6 @@ invariant rather than by an expected value alone.
   Owner: the suite's author. Ask: widen the tolerance, or take the median of
   N inner runs, so a loaded CI box does not flake the suite.
 
-
-
 Dogfooding notes filed back to the estate (pinned in test comments):
 
 - tokenkit 0.4.1 flattens every `jsonwebtoken` error into
