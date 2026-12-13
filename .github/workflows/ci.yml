@@ -4,6 +4,9 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   # D-3xx: the twice-bitten prerelease-drift incident class (imap chain,
   # 2026-11-29/30). A full generate-lockfile silently moves prerelease
@@ -29,7 +32,7 @@ jobs:
         run: python3 .standards/scripts/check-lock-drift.py --lock Cargo.lock --baseline .lock-drift-baseline.json
 
   quality:
-    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@main
+    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
     with:
       # Tier c: integration-suite repo (bins/examples only, never published).
       # check/clippy/fmt/deny/test still gate; coverage is informational —
