@@ -11,7 +11,7 @@
 //! with restart/wrap integrity -> allocation rate and churn per work unit.
 
 use alloc_kit::Snapshot;
-use rt_alloc::{AllocRate, Churn, LiveSet, WorkUnit};
+use rt_alloc_meter::{AllocRate, Churn, LiveSet, WorkUnit};
 use rt_counters::{CounterDelta, CounterKind, CounterReading, DecreasePolicy, DeltaIntegrity};
 use rt_proc::{PageFaults, ProcReadings, Rss};
 

@@ -12,8 +12,8 @@ Checked 2026-12-14 against crates.io (`cargo search`) and the kit repos:
 | plane | crates | repo version | crates.io |
 |---|---|---|---|
 | obs | obs-sample, obs-window, obs-slo, obs-journey | 0.1.0 | **published 2026-12-14** (obs_plane.rs is live) |
-| sec | sec-graph, sec-inventory | 0.1.0 | absent |
-| rt | rt-counters, rt-alloc, rt-proc | 0.1.0 | absent |
+| sec | sec-graph, sec-inventory, sec-reach | 0.1.0 | published 2026-12-14 (sec_plane.rs is live) |
+| rt | rt-counters, rt-alloc-meter, rt-proc | 0.1.0 | published 2026-12-14 (rt_plane.rs is live) |
 
 None of the three kit repos has release automation (no publish workflow),
 and no crate of any plane is on crates.io.

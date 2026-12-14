@@ -2901,11 +2901,17 @@ dependencies = [
  "reqwest 0.12.28",
  "reqwest 0.13.5",
  "resilient-fetch",
+ "rt-alloc-meter",
+ "rt-counters",
+ "rt-proc",
  "rust_decimal",
  "rust_decimal_macros",
  "sales-tax",
  "salting",
  "scim-kit",
+ "sec-graph",
+ "sec-inventory",
+ "sec-reach",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -7285,6 +7291,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "rt-alloc-meter"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "42d06c7c4518bb9b2425907dbaab0b125757747c1dc8368c22bc42396a4572cd"
+dependencies = [
+ "alloc-kit",
+ "rt-counters",
+]
+
+[[package]]
+name = "rt-counters"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "957cfc28c416ec032775d022b1b7d2b47e97e4c3f2da5291df5fad4c8dd5d62f"
+
+[[package]]
+name = "rt-proc"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8835e3e24d8e496256547bd1a30c0f938d501d9be205eee9d3b7301e5f7ce5e4"
+dependencies = [
+ "rt-counters",
+]
+
+[[package]]
 name = "rusqlite"
 version = "0.32.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7596,6 +7627,35 @@ name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
+
+[[package]]
+name = "sec-graph"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b4285e936aae50675540fee24d5d43987431a78045fd0190a99cafc99272f93"
+dependencies = [
+ "math-graph",
+]
+
+[[package]]
+name = "sec-inventory"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "40aec4b9c3b66b085368c6390f0be11488a42e7d4193ec2a521615149a8a7bc3"
+dependencies = [
+ "sec-graph",
+ "serde_json",
+]
+
+[[package]]
+name = "sec-reach"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f584db3bdc5372b2da4bff5e70fbd77e8d84b10a8ec48a3a60bba58580086263"
+dependencies = [
+ "sec-graph",
+ "sec-inventory",
+]
 
 [[package]]
 name = "sec1"
