@@ -1,13 +1,7 @@
-//! STAGED: the observability plane (obs-sample, obs-window, obs-slo,
-//! obs-journey) is unpublished, so this file is not a cargo test target.
-//!
-//! TODO(publish): when obs-kit's crates are on crates.io, move this file to
-//! `tests/obs_plane.rs`, add exact pins to Cargo.toml, and drop this header.
-//! The publish plan is in `tests/staged/README.md`.
-//!
-//! Composed flow: recorded samples -> time buckets -> threshold violations ->
-//! SLO budget ledger -> multi-window burn policy, plus the journey phase
-//! split merged across shards.
+//! Composition proof for the observability plane (obs-kit 0.1.0,
+//! registry-pinned): recorded samples -> time buckets -> threshold
+//! violations -> SLO budget ledger -> multi-window burn policy, plus the
+//! journey phase split merged across shards.
 
 use obs_journey::{journey_read, Span};
 use obs_sample::{Sample, SampleRing};

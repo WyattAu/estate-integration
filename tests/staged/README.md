@@ -11,7 +11,7 @@ Checked 2026-12-14 against crates.io (`cargo search`) and the kit repos:
 
 | plane | crates | repo version | crates.io |
 |---|---|---|---|
-| obs | obs-sample, obs-window, obs-slo, obs-journey | 0.1.0 | absent |
+| obs | obs-sample, obs-window, obs-slo, obs-journey | 0.1.0 | **published 2026-12-14** (obs_plane.rs is live) |
 | sec | sec-graph, sec-inventory | 0.1.0 | absent |
 | rt | rt-counters, rt-alloc, rt-proc | 0.1.0 | absent |
 
