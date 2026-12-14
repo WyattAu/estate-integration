@@ -12,7 +12,9 @@ real running system (`tests/` proves it, `examples/` shows it).
 
 Coverage of the published estate, and what is still unproven, is tracked
 in [DOGFOOD-COVERAGE.md](DOGFOOD-COVERAGE.md): 56 of 161 published crates
-composed across 30 suites, 32 in debt.
+composed across 30 suites, 32 in debt. Planes whose crates are not on
+crates.io yet are staged, never path-pinned: see
+[tests/staged/README.md](tests/staged/README.md).
 
 ## Architecture
 
