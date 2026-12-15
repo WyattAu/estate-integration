@@ -145,10 +145,6 @@ criteria = "safe-to-deploy"
 version = "0.5.5"
 criteria = "safe-to-deploy"
 
-[[exemptions.arbitrary]]
-version = "1.5.0"
-criteria = "safe-to-deploy"
-
 [[exemptions.arc-swap]]
 version = "1.9.5"
 criteria = "safe-to-deploy"
@@ -247,10 +243,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.base64]]
 version = "0.22.1"
-criteria = "safe-to-deploy"
-
-[[exemptions.base64]]
-version = "0.23.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.base64ct]]
@@ -371,10 +363,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.bytemuck_derive]]
 version = "1.12.1"
-criteria = "safe-to-deploy"
-
-[[exemptions.byteorder]]
-version = "1.5.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.byteorder]]
@@ -925,10 +913,6 @@ criteria = "safe-to-deploy"
 version = "0.4.11"
 criteria = "safe-to-deploy"
 
-[[exemptions.errno]]
-version = "0.3.15"
-criteria = "safe-to-deploy"
-
 [[exemptions.error-classify]]
 version = "0.3.1"
 criteria = "safe-to-deploy"
@@ -1055,10 +1039,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.fraction]]
 version = "0.15.4"
-criteria = "safe-to-deploy"
-
-[[exemptions.fs-set-times]]
-version = "0.20.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.fs-set-times]]
@@ -1219,10 +1199,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.htmlescape]]
 version = "0.3.1"
-criteria = "safe-to-deploy"
-
-[[exemptions.http]]
-version = "1.5.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.http]]
@@ -1414,10 +1390,6 @@ version = "0.2.46"
 criteria = "safe-to-deploy"
 
 [[exemptions.jiff]]
-version = "1.0.3"
-criteria = "safe-to-deploy"
-
-[[exemptions.jiff]]
 version = "1.1.0"
 criteria = "safe-to-deploy"
 
@@ -1426,19 +1398,11 @@ version = "0.1.8"
 criteria = "safe-to-deploy"
 
 [[exemptions.jiff-core]]
-version = "1.0.2"
-criteria = "safe-to-deploy"
-
-[[exemptions.jiff-core]]
 version = "1.1.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.jiff-static]]
 version = "0.2.46"
-criteria = "safe-to-deploy"
-
-[[exemptions.jiff-static]]
-version = "1.0.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.jiff-static]]
@@ -2273,10 +2237,6 @@ criteria = "safe-to-deploy"
 version = "0.10.3"
 criteria = "safe-to-deploy"
 
-[[exemptions.rand_xorshift]]
-version = "0.5.0"
-criteria = "safe-to-deploy"
-
 [[exemptions.rayon]]
 version = "1.12.0"
 criteria = "safe-to-deploy"
@@ -2799,10 +2759,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.system-configuration-sys]]
 version = "0.6.0"
-criteria = "safe-to-deploy"
-
-[[exemptions.system-interface]]
-version = "0.27.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.system-interface]]
@@ -3579,10 +3535,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.winnow]]
 version = "1.0.5"
-criteria = "safe-to-deploy"
-
-[[exemptions.winx]]
-version = "0.36.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.winx]]
