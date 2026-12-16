@@ -10549,9 +10549,9 @@ dependencies = [
 
 [[package]]
 name = "webauthn-kit"
-version = "1.0.0"
+version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f04edca930998ad58694c5e75c5142126ebd984fcec6f59195673a93ab679c06"
+checksum = "537680ed9a98c46e7e5b7bb81b4f0008b80e6cf59bda1d85baf3c2d11066a9d2"
 dependencies = [
  "base64 0.22.1",
  "ciborium",
