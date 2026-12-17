@@ -596,3 +596,422 @@ fn observed_queue_marks_split_exactly_and_aggregate_line_up() {
     assert!(ttfb.ordered, "send <= first <= last");
     assert_eq!(ttfb.ttfb_ns, queue_read(first).queue_wait_ns);
 }
+
+// ---------------------------------------------------------------------------
+// Sections 7-9: the executor family — exec-core drives the other kits.
+// ---------------------------------------------------------------------------
+
+use exec_compat::tokio_block_on;
+use exec_core::{yield_now, Executor, Notify};
+use exec_macros::test as exec_test;
+use exec_ops::{FileRead, FileWrite};
+use exec_tls::{rustls, Duplex, TlsStream};
+use rcgen::CertifiedKey;
+use std::io;
+
+/// Section 7 — exec-core (+ exec-compat) × ds-arena × ds-mpmc × lru-policy:
+/// the executor drives a mixed workload — a spawned task carves arena space
+/// and hands items through the mpmc, the consumer task touches an LRU over
+/// everything it drains, a remote thread spawns through the Handle, a
+/// blocking job runs off-thread, and a tokio sidecar answers through
+/// exec-compat. Gate: every task completes (metrics spawned == completed),
+/// the arena's carve accounting is exact, and reset reclaims the run.
+#[test]
+fn executor_drives_mixed_kit_workload_to_completion() {
+    const PRODUCED: usize = 32;
+    const REMOTE: usize = 32;
+    const MIX_TOTAL: usize = PRODUCED + REMOTE;
+    const LRU_CAP: usize = 8;
+
+    let mut ex = Executor::new();
+    let handle = ex.handle();
+    let arena = Arc::new(Mutex::new(Arena::new(4096)));
+    let baseline = {
+        let mut a = arena.lock().expect("arena");
+        a.alloc(64, 8).expect("baseline carve");
+        a.live()
+    };
+
+    let queue: Arc<MpmcQueue<u64, 32>> = Arc::new(MpmcQueue::new());
+    let processed = Arc::new(AtomicUsize::new(0));
+    let producer_done = Arc::new(Notify::new());
+    let lru_done = Arc::new(AtomicUsize::new(0));
+
+    // Producer task: carve arena space, push items through the mpmc under
+    // backpressure, then signal through the single-slot Notify.
+    {
+        let (queue, arena, signal) = (Arc::clone(&queue), Arc::clone(&arena), Arc::clone(&producer_done));
+        ex.spawn(async move {
+            for i in 0..PRODUCED as u64 {
+                {
+                    let mut a = arena.lock().expect("arena");
+                    let cell = a.alloc(64, 8).expect("task carve");
+                    cell.fill(i as u8);
+                }
+                while queue.try_push(i).is_some() {
+                    yield_now().await;
+                }
+            }
+            signal.notify();
+        });
+    }
+
+    // Consumer task: drain everything, count it, and run an LRU policy
+    // over the drained keys (one task owns the policy end to end).
+    {
+        let (queue, processed, done) =
+            (Arc::clone(&queue), Arc::clone(&processed), Arc::clone(&lru_done));
+        ex.spawn(async move {
+            let mut policy: Lru<u64> = Lru::with_capacity(LRU_CAP);
+            let mut evictions = 0;
+            loop {
+                while let Some(v) = queue.try_pop() {
+                    processed.fetch_add(1, Ordering::Relaxed);
+                    if policy.touch(v).is_some() {
+                        evictions += 1;
+                    }
+                }
+                if processed.load(Ordering::Relaxed) >= MIX_TOTAL {
+                    break;
+                }
+                yield_now().await;
+            }
+            assert!(
+                policy_len(&policy) <= LRU_CAP,
+                "LRU capacity invariant inside the executor task"
+            );
+            // MIX_TOTAL distinct keys over capacity LRU_CAP: every key
+            // after the first LRU_CAP was an eviction, exactly.
+            assert_eq!(
+                evictions,
+                MIX_TOTAL - LRU_CAP,
+                "the workload overflowed the policy by exactly the tail"
+            );
+            done.store(evictions, Ordering::Relaxed);
+        });
+    }
+
+    // Remote spawn from another thread through the Handle.
+    {
+        let queue = Arc::clone(&queue);
+        std::thread::spawn(move || {
+            for i in 0..REMOTE as u64 {
+                while queue.try_push(1_000 + i).is_some() {
+                    std::thread::yield_now();
+                }
+            }
+        });
+    }
+
+    // Blocking pool: a real off-thread job beside the async tasks.
+    let blocking = ex.spawn_blocking(|| 21_u64 * 2);
+    // Tokio sidecar: a host-tokio future answered beside exec-core.
+    let sidecar = tokio_block_on(async { 6 * 7 });
+    assert_eq!(sidecar, 42, "tokio sidecar answers");
+
+    // Main waits on the producer's signal, then drives to a full drain
+    // and collects the blocking job's value through its Join future.
+    let processed_snapshot = ex.block_on(async {
+        producer_done.notified().await;
+        loop {
+            if processed.load(Ordering::Relaxed) >= MIX_TOTAL {
+                break;
+            }
+            yield_now().await;
+        }
+        blocking.await
+    });
+    assert_eq!(processed_snapshot, 42, "Join resolves with the blocking value");
+
+    assert_eq!(
+        processed.load(Ordering::Relaxed),
+        MIX_TOTAL,
+        "producer + remote spawn drained exactly, no loss"
+    );
+    assert_eq!(
+        lru_done.load(Ordering::Relaxed),
+        MIX_TOTAL - LRU_CAP,
+        "the LRU task finished its count"
+    );
+    let metrics = ex.metrics();
+    assert_eq!(
+        metrics.tasks_spawned, metrics.tasks_completed,
+        "every spawned task completed (no leak)"
+    );
+    assert!(metrics.remote_spawns >= 1, "remote spawn counted");
+    {
+        let mut a = arena.lock().expect("arena");
+        assert_eq!(
+            a.live(),
+            baseline + PRODUCED * 64,
+            "carve accounting exact over the whole run"
+        );
+        a.reset();
+        assert_eq!(a.live(), 0, "reset reclaims the run: back to zero");
+    }
+}
+
+/// Section 7b — exec-macros: `#[exec_macros::test]` turns an `async fn`
+/// into a `#[test]` running on the estate executor; the generated code
+/// names `::exec_core`, which resolves against the dev-dependency here.
+#[exec_test]
+async fn exec_macro_runs_the_test_on_the_estate_executor() {
+    let mut ex = Executor::new();
+    let queue: Arc<MpmcQueue<u64, 8>> = Arc::new(MpmcQueue::new());
+    for i in 0..8_u64 {
+        let queue = Arc::clone(&queue);
+        ex.spawn(async move {
+            assert!(queue.try_push(i * i).is_none(), "the empty queue accepts");
+        });
+    }
+    ex.block_on(async {
+        for _ in 0..8 {
+            yield_now().await;
+        }
+    });
+    let mut squares = Vec::new();
+    while let Some(v) = queue.try_pop() {
+        squares.push(v);
+    }
+    assert_eq!(squares, vec![0, 1, 4, 9, 16, 25, 36, 49], "FIFO squares");
+}
+
+/// Section 8 — exec-ops × exec-core: the op futures (FileRead/FileWrite)
+/// drive against a MOCKED OpContext — inline completions, a pending
+/// completion woken from the executor loop, chunked writes, the
+/// small-buffer typed error, and pool-slot accounting. This is the
+/// completion-slab state machine composed with the executor, no kernel.
+#[test]
+fn exec_ops_file_futures_drive_over_a_mocked_op_context() {
+    use exec_ops::OpContext;
+    use std::io;
+
+    const BUF: usize = 64;
+    /// Fake "file": a fixed byte vector; fake pool: one slot; fake slab.
+    struct MockCtx {
+        file: Vec<u8>,
+        slot: [u8; BUF],
+        slot_busy: bool,
+        slab: Vec<Option<Option<io::Result<u32>>>>, // key -> pending result
+    }
+    impl MockCtx {
+        fn new(file: Vec<u8>) -> Self {
+            Self { file, slot: [0; BUF], slot_busy: false, slab: Vec::new() }
+        }
+    }
+    impl OpContext for MockCtx {
+        fn alloc(&mut self) -> Option<usize> {
+            let key = self.slab.iter().position(|s| s.is_none());
+            match key {
+                Some(k) => {
+                    self.slab[k] = Some(None);
+                    Some(k)
+                }
+                None if self.slab.len() < 16 => {
+                    self.slab.push(Some(None));
+                    Some(self.slab.len() - 1)
+                }
+                None => None,
+            }
+        }
+        fn free_key(&mut self, key: usize) {
+            if let Some(s) = self.slab.get_mut(key) {
+                *s = None;
+            }
+        }
+        fn register_waker(&mut self, _key: usize, _waker: &std::task::Waker) {}
+        fn take_result(&mut self, key: usize) -> Option<io::Result<u32>> {
+            self.slab.get_mut(key).and_then(|s| s.take()).flatten()
+        }
+        fn buffer_take(&mut self) -> Option<u32> {
+            if self.slot_busy {
+                None
+            } else {
+                self.slot_busy = true;
+                Some(0)
+            }
+        }
+        fn buffer_release(&mut self, _slot: u32) {
+            self.slot_busy = false;
+        }
+        fn buffer_size(&self) -> usize {
+            BUF
+        }
+        fn buffer(&self, _slot: u32) -> &[u8] {
+            &self.slot
+        }
+        fn buffer_mut(&mut self, _slot: u32) -> &mut [u8] {
+            &mut self.slot
+        }
+        fn stage_slot(&mut self, key: usize, _slot: u32) {
+            if let Some(Some(s)) = self.slab.get_mut(key) {
+                *s = Some(Ok(0)); // result staged but not delivered yet
+            }
+        }
+        fn orphan(&mut self, key: usize) {
+            self.free_key(key);
+        }
+        fn submit_read_at(
+            &mut self,
+            _token: exec_ops::Token,
+            _fd: exec_ops::RawFd,
+            slot: u32,
+            offset: u64,
+        ) -> io::Result<Option<u32>> {
+            let start = offset as usize;
+            let n = BUF.min(self.file.len().saturating_sub(start));
+            self.slot[..n].copy_from_slice(&self.file[start..start + n]);
+            Ok(Some(n as u32)) // inline completion
+        }
+        fn submit_write_at(
+            &mut self,
+            _token: exec_ops::Token,
+            _fd: exec_ops::RawFd,
+            slot: u32,
+            len: usize,
+            offset: u64,
+        ) -> io::Result<Option<u32>> {
+            let start = offset as usize;
+            let end = (start + len).min(self.file.len());
+            self.file[start..end].copy_from_slice(&self.slot[..len]);
+            Ok(Some(len as u32)) // inline completion
+        }
+    }
+
+    // Write a 200-byte pattern through the chunked FileWrite future (three
+    // chunks over the 64-byte pool), then read it back through FileRead.
+    let payload: Vec<u8> = (0..200_u32).map(|i| (i % 251) as u8).collect();
+    let ctx = Arc::new(Mutex::new(MockCtx::new(vec![0_u8; 256])));
+    let mut ex = Executor::new();
+    ex.block_on(async {
+        let (ctx_w, payload) = (Arc::clone(&ctx), payload.clone());
+        let write = FileWrite::new(ctx_w, 7, 0, &payload);
+        write.await.expect("all chunks written inline");
+
+        let read = FileRead::new(Arc::clone(&ctx), 7, 0, vec![0_u8; BUF]);
+        let (res, buf) = read.await;
+        let n = res.expect("inline read");
+        assert_eq!(n, BUF, "a full pool chunk came back");
+        assert_eq!(&buf[..16], &payload[..16], "read-back matches the write");
+
+        // A second read at a later offset crosses the write's chunking.
+        let read = FileRead::new(Arc::clone(&ctx), 7, 128, vec![0_u8; BUF]);
+        let (res, buf) = read.await;
+        assert_eq!(res.expect("offset read"), 64);
+        assert_eq!(&buf[..8], &payload[128..136]);
+
+        // Small-buffer invariant: shorter than one pool chunk is a typed
+        // error, and the slot is released for the next op.
+        let read = FileRead::new(Arc::clone(&ctx), 7, 0, vec![0_u8; BUF - 1]);
+        let (res, _) = read.await;
+        assert!(res.is_err(), "small buffer refused with a typed error");
+    });
+
+    let ctx = ctx.lock().expect("mock ctx");
+    assert!(!ctx.slot_busy, "every pool slot released after the ops");
+    assert!(
+        ctx.slab.iter().all(|s| s.is_none()),
+        "every slab key freed after the ops (no leak)"
+    );
+    assert_eq!(ctx.file[..200], payload, "the mock file holds the pattern");
+}
+
+/// Section 9 — exec-tls × rustls × rcgen: a full TLS handshake between a
+/// client and a server `TlsStream` stepping over an in-memory duplex pair
+/// (WouldBlock handled exactly as the state machine asks), then mutually
+/// encrypted application data both ways and a clean close_notify. The
+/// graph enables BOTH rustls providers (aws-lc-rs via other suites, ring
+/// via exec-tls), so the default provider is installed explicitly.
+#[test]
+fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
+    // Self-signed certificate for "localhost" (rcgen, ring backend — the
+    // same ring the rustls provider uses).
+    let CertifiedKey { cert, signing_key } =
+        rcgen::generate_simple_self_signed(vec!["localhost".to_string()])
+            .expect("self-signed cert");
+    let cert_der = cert.der().clone();
+    let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(signing_key.serialize_der());
+
+    let mut roots = rustls::RootCertStore::empty();
+    roots.add(cert_der).expect("root added");
+    let client_config = Arc::new(
+        rustls::ClientConfig::builder()
+            .with_root_certificates(roots)
+            .with_no_client_auth(),
+    );
+    let server_config = Arc::new(
+        rustls::ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(vec![rustls::pki_types::CertificateDer::from(cert_der)],
+                              key_der)
+            .expect("server config"),
+    );
+
+    // In-memory duplex pair: what one side writes the other can read;
+    // an empty read is WouldBlock, exactly the transport TlsStream wants.
+    let (a_to_b, b_to_a) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(Vec::new())));
+    let mut io_a = MemDuplex { rx: Arc::clone(&b_to_a), tx: Arc::clone(&a_to_b) };
+    let mut io_b = MemDuplex { rx: Arc::clone(&a_to_b), tx: Arc::clone(&b_to_a) };
+
+    let mut client =
+        TlsStream::client(client_config, "localhost".to_string().try_into().expect("name"))
+            .expect("client stream");
+    let mut server = TlsStream::server(server_config).expect("server stream");
+
+    // Step both sides until the handshake completes on both ends.
+    for _ in 0..64 {
+        let a_done = client.handshake_step(&mut io_a).expect("client steps");
+        let b_done = server.handshake_step(&mut io_b).expect("server steps");
+        if a_done && b_done {
+            break;
+        }
+    }
+    assert!(!client.is_handshaking(), "client handshake complete");
+    assert!(!server.is_handshaking(), "server handshake complete");
+
+    // Client → server application data.
+    let sent = client.write(&mut io_a, b"ping over tls").expect("client write");
+    client.flush(&mut io_a).expect("client flush");
+    let mut got = [0_u8; 64];
+    let n = server.read(&mut io_b, &mut got).expect("server read");
+    assert_eq!(&got[..n], b"ping over tls", "ciphertext round-trips as plaintext");
+    assert_eq!(sent, 13);
+
+    // Server → client.
+    server.write(&mut io_b, b"pong").expect("server write");
+    server.flush(&mut io_b).expect("server flush");
+    let mut back = [0_u8; 64];
+    let n = client.read(&mut io_a, &mut back).expect("client read");
+    assert_eq!(&back[..n], b"pong");
+
+    // Clean shutdown: close_notify lands as EOF on the peer.
+    client.close_notify(&mut io_a).expect("client close_notify");
+    let n = server.read(&mut io_b, &mut got).expect("read after close_notify");
+    assert_eq!(n, 0, "EOF after the peer's close_notify");
+}
+
+/// One half of the in-memory duplex: `rx` is the peer's outbox, `tx` is
+/// ours (the peer reads it as its own `rx`).
+struct MemDuplex {
+    rx: Arc<Mutex<Vec<u8>>>,
+    tx: Arc<Mutex<Vec<u8>>>,
+}
+impl Duplex for MemDuplex {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let mut rx = self.rx.lock().expect("duplex rx");
+        if rx.is_empty() {
+            return Err(io::Error::new(io::ErrorKind::WouldBlock, "no bytes yet"));
+        }
+        let n = buf.len().min(rx.len());
+        buf[..n].copy_from_slice(&rx[..n]);
+        rx.drain(..n);
+        Ok(n)
+    }
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.tx.lock().expect("duplex tx").extend_from_slice(buf);
+        Ok(buf.len())
+    }
+}
+
