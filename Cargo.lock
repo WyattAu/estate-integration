@@ -5619,9 +5619,9 @@ dependencies = [
 
 [[package]]
 name = "num-linalg"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59a050743cf19fcef2902db8af05e8aac868bba78b14b2acaf766a0138643d42"
+checksum = "e3f9e76f93231943825fcaf8a453638d42d66d9ac1cbc10f046c17880501c672"
 dependencies = [
  "libm",
 ]
