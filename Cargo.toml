@@ -26,16 +26,16 @@ errcode = []
 # between crates, not to a moving dependency.
 algo-accum = "=0.2.1"
 algo-search = "=0.2.0"
-algo-stream = "=0.2.1"
+algo-stream = "=0.3.0"
 algo-rng = "=0.2.0"
 alloc-kit = "=0.1.0"
-ds-ring = "=0.2.0"
-ds-arena = "=0.2.0"
-ds-mpmc = "=0.2.0"
+ds-ring = "=0.2.1"
+ds-arena = "=0.2.1"
+ds-mpmc = "=0.2.1"
 type-fixed = "=0.1.0"
 enc-fixed = "=0.1.0"
-pipe-handoff = "=0.1.0"
-pipe-async = "=0.1.0"
+pipe-handoff = "=0.1.1"
+pipe-async = "=0.1.1"
 math-cat = { version = "=0.1.0", features = ["laws"] }
 math-graph = "=0.1.0"
 test-kit = { version = "=0.1.0", features = [] }
