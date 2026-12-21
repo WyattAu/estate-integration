@@ -745,6 +745,15 @@ checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
 
 [[package]]
 name = "bit-vec"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "bit-vec"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72503af1e72be411d74ca45cd6b309878fcb35354e252fc2a3a8bda3a97082a0"
@@ -2786,6 +2795,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "estate-engine-core"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8ec95f70d52b6271c4fad5ee926a0093daca863164b2dc3a159e07884d2b8fc0"
+
+[[package]]
 name = "estate-integration"
 version = "0.1.0"
 dependencies = [
@@ -2852,7 +2867,14 @@ dependencies = [
  "error-classify",
  "error-classify-derive",
  "error-codes",
+ "estate-engine-core",
  "eventbus-kit",
+ "exec-compat",
+ "exec-core",
+ "exec-driver",
+ "exec-macros",
+ "exec-ops",
+ "exec-tls",
  "fetch-kit",
  "flag-kit",
  "font-model",
@@ -2867,6 +2889,7 @@ dependencies = [
  "hash-gear",
  "healthkit",
  "hex",
+ "hlc-kit",
  "hmac 0.12.1",
  "http",
  "http-errors",
@@ -2881,6 +2904,7 @@ dependencies = [
  "ledger-kit",
  "ledger-pg",
  "loop-retry",
+ "lru-policy",
  "mail-sync-kit",
  "mailkit",
  "math-cat",
@@ -2893,9 +2917,11 @@ dependencies = [
  "num-linalg",
  "oauth-toolkit",
  "obs-journey",
+ "obs-queue",
  "obs-sample",
  "obs-slo",
  "obs-window",
+ "orset-kit",
  "otel-stack",
  "otelkit",
  "outbox-kit",
@@ -2906,6 +2932,7 @@ dependencies = [
  "pipe-handoff",
  "policy-kit",
  "poolkit",
+ "rcgen",
  "recon-kit",
  "report-kit",
  "reqwest 0.12.28",
@@ -2913,6 +2940,7 @@ dependencies = [
  "resilient-fetch",
  "rt-alloc-meter",
  "rt-counters",
+ "rt-perf",
  "rt-proc",
  "rust_decimal",
  "rust_decimal_macros",
@@ -2958,7 +2986,9 @@ dependencies = [
  "typedids",
  "uds-kit",
  "ui-text-edit",
- "uring-kit",
+ "uring-http",
+ "uring-kit 0.1.5",
+ "uring-kit 0.2.1",
  "uuid",
  "validkit",
  "validkit-derive",
@@ -3030,6 +3060,66 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "exec-compat"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f557a0b9a079d754dbe0bb8c854ef6acce34e5668a03281e457235527b37b76"
+dependencies = [
+ "tokio",
+]
+
+[[package]]
+name = "exec-core"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d3795f21f803367518058455b1f03637cc645b48cf7f182e1d31d3d13059532c"
+dependencies = [
+ "exec-macros",
+]
+
+[[package]]
+name = "exec-driver"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "68f70ab328121ce185f0d88734dfc3aaf229deb51fec76b1af17356c753323c1"
+dependencies = [
+ "estate-engine-core",
+ "exec-core",
+ "exec-ops",
+ "uring-kit 0.2.1",
+]
+
+[[package]]
+name = "exec-macros"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f5af9126aecb698e2a7ba2a9659c7a8e7cfd8aae186125645d2c4ba956b5c72"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "exec-ops"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d234376eba76cc91a45b84e35438da2d4dc2d13299c2bf4d735cb9812c42d844"
+dependencies = [
+ "estate-engine-core",
+]
+
+[[package]]
+name = "exec-tls"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2bb7334a22472b3de3aa293c0892bf57f6ba377c5451d0a4fe243039cecfb644"
+dependencies = [
+ "rustls",
+ "rustls-pki-types",
 ]
 
 [[package]]
@@ -3811,6 +3901,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
 dependencies = [
  "hmac 0.12.1",
+]
+
+[[package]]
+name = "hlc-kit"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0473cfd94910c78447ecee699b441fe5d09cbed09e61c1c0397d7dc435752b79"
+dependencies = [
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -4663,7 +4762,7 @@ checksum = "5a87cc7a48537badeae96744432de36f4be2b4a34a05a5ef32e9dd8a1c169dde"
 dependencies = [
  "base64 0.22.1",
  "js-sys",
- "pem",
+ "pem 3.0.6",
  "ring",
  "serde",
  "serde_json",
@@ -4683,7 +4782,7 @@ dependencies = [
  "js-sys",
  "p256",
  "p384",
- "pem",
+ "pem 3.0.6",
  "rand 0.8.8",
  "rsa",
  "serde",
@@ -5071,6 +5170,15 @@ name = "lru"
 version = "0.18.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ef9ac18847474e638e3702b76c65d4eb93428471a74778ef0f1be711717f89b5"
+
+[[package]]
+name = "lru-policy"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54671a2e22f16cec90921668c715a823de477aa79b53035f8bfc99620b3703f1"
+dependencies = [
+ "hashbrown 0.17.2",
+]
 
 [[package]]
 name = "lru-slab"
@@ -5741,6 +5849,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "obs-queue"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20564ac1a2ee59a59fdacf810afc736262ec8e969af95c2330eb26fe0a77ff85"
+dependencies = [
+ "obs-sample",
+]
+
+[[package]]
 name = "obs-sample"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5949,6 +6066,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "orset-kit"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7cdc5967d02447bca6e7ed27f77df546253c880c1ea1b76e54900345ee9632b"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "otel-stack"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6116,6 +6242,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d30c53c26bc5b31a98cd02d20f25a7c8567146caf63ed593a9d87b2775291be"
 dependencies = [
  "base64 0.22.1",
+ "serde_core",
+]
+
+[[package]]
+name = "pem"
+version = "4.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2562f7914a879222f3cd7641f89ed8f7f0d9784cd17252fb6ca092e7eab03560"
+dependencies = [
+ "base64 0.23.1",
  "serde_core",
 ]
 
@@ -6896,6 +7032,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rcgen"
+version = "0.14.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"
+dependencies = [
+ "pem 4.0.1",
+ "ring",
+ "rustls-pki-types",
+ "time",
+ "x509-parser",
+ "yasna",
+]
+
+[[package]]
 name = "read-fonts"
 version = "0.41.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7315,6 +7465,15 @@ name = "rt-counters"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "957cfc28c416ec032775d022b1b7d2b47e97e4c3f2da5291df5fad4c8dd5d62f"
+
+[[package]]
+name = "rt-perf"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "83171527896b4cf5bfa68a7037362ce1349666e6566e698b1b3f628acd4a65bb"
+dependencies = [
+ "rt-counters",
+]
 
 [[package]]
 name = "rt-proc"
@@ -8197,6 +8356,15 @@ checksum = "7ef958a98b9d5da290cfc78946e9f3e61e1e62a18db0d92cac0b83cc161491a9"
 dependencies = [
  "base64ct",
  "der 0.8.3",
+]
+
+[[package]]
+name = "sqlite-btree"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e47e1ac1babdf4599b24d85f7ac3d4d7caff85c9c4ad42a042ab2c2006dc7105"
+dependencies = [
+ "memmap2",
 ]
 
 [[package]]
@@ -9776,11 +9944,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
+name = "uring-http"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7315d188250e6fd1de5d9aa144d6121f084a6382281606cd8042abd9aad5a506"
+dependencies = [
+ "io-uring",
+ "libc",
+ "sqlite-btree",
+]
+
+[[package]]
 name = "uring-kit"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "967fe32011d9a1dacf624f5726e95473ea1159f3ece85926ac344847a9abb337"
 dependencies = [
+ "io-uring",
+ "libc",
+ "socket2",
+]
+
+[[package]]
+name = "uring-kit"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "53b9f128e00f3212ace29e466f0828f71c0c0f864ab6cab0b96edeea8d0f550c"
+dependencies = [
+ "estate-engine-core",
+ "hash-fast",
  "io-uring",
  "libc",
  "socket2",
@@ -11280,6 +11472,7 @@ dependencies = [
  "lazy_static",
  "nom 7.1.3",
  "oid-registry",
+ "ring",
  "rusticata-macros",
  "thiserror 2.0.21",
  "time",
@@ -11306,6 +11499,16 @@ dependencies = [
  "libyaml-rs",
  "ryu",
  "serde",
+]
+
+[[package]]
+name = "yasna"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282"
+dependencies = [
+ "bit-vec 0.9.1",
+ "time",
 ]
 
 [[package]]

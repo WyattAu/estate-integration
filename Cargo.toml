@@ -387,6 +387,39 @@ sha2 = "0.10"
 # Same major as config-kit 0.1.0's own toml, so the graphs unify.
 toml = "1"
 
+# --- sprint 1: the conc-family composition (tests/conc_composition.rs) -----
+# The executor family: the proc-macro and the op-future crate are pinned
+# directly so they compose as themselves, not only through exec-core's
+# re-exports (the macro's generated code names ::exec_core, which is a
+# direct dev-dependency here).
+exec-core = { version = "=0.3.0", features = ["macros"] }   # tests/conc_composition.rs (Executor, Notify, block_on)
+exec-macros = "=0.3.0"                                      # tests/conc_composition.rs (#[exec_macros::test])
+exec-ops = "=0.1.0"                                         # tests/conc_composition.rs (FileRead/FileWrite over a mocked OpContext)
+exec-driver = "=0.3.0"                                      # tests/conc_composition.rs (io_uring driver)
+# Pin the uring-kit major-0.2 substrate exec-driver 0.3.0 was BUILT against
+# (executor-kit's own lock: 0.2.1). uring-kit 0.2.4+ added a REQUIRED
+# `udp_return_buffers` to the `Engine` trait — semver-minor by number, but
+# it breaks every out-of-crate Engine impl, and the published exec-driver
+# 0.3.0 no longer compiles against the resolved 0.2.6 (E0046, found by this
+# suite). Held here until one of the two crates republishes.
+uring-kit = "=0.2.1"                                        # tests/conc_composition.rs (via exec-driver; distinct from the 0.1.5 pin above)
+# Same hold, one layer down: the `Engine` trait lives in estate-engine-core,
+# and 0.1.4 added REQUIRED udp_* methods (0.1.0–0.1.2 have none). With ^0.1
+# resolving to 0.1.4, uring-kit 0.2.1's own `impl Engine for UringEngine`
+# stops compiling (E0046, also found by this suite). executor-kit's lock
+# pairs uring-kit 0.2.1 with estate-engine-core 0.1.1 — held here until the
+# udp-method layer republishes in a coherent set.
+estate-engine-core = "=0.1.1"                               # tests/conc_composition.rs (Engine trait under uring-kit 0.2.1 / exec-driver 0.3.0)
+exec-compat = "=0.3.0"                                      # tests/conc_composition.rs (tokio current-thread sidecar)
+exec-tls = "=0.3.0"                                         # tests/conc_composition.rs (rustls state machines over a Duplex)
+hlc-kit = "=0.1.0"                                          # tests/conc_composition.rs (bounded HLC stamping)
+lru-policy = "=0.1.1"                                       # tests/conc_composition.rs (LRU eviction over arena entries)
+obs-queue = "=0.1.0"                                        # tests/conc_composition.rs (queueing analytics over recorded marks)
+orset-kit = "=0.1.0"                                        # tests/conc_composition.rs (OR-Set convergence across replicas)
+rt-perf = "=0.1.0"                                          # tests/conc_composition.rs (kernel perf introspection parsers)
+uring-http = "=0.1.0"                                       # tests/conc_composition.rs (HTTP/1.1 parsing + fixed-shape JSON templates)
+rcgen = "=0.14.12"                                          # tests/conc_composition.rs (self-signed cert for the exec-tls handshake leg; ring backend matches the graph)
+
 [workspace]
 exclude = ["sqlite-side"]
 
