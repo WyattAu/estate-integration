@@ -8,6 +8,8 @@
 //! Composed flow: entry-point inventory -> unauthenticated matrix ->
 //! exposure graph -> blast radius -> attack path over the bridged node ids.
 
+#![allow(clippy::expect_used, clippy::panic)]
+
 use sec_graph::{EdgeKind, NodeKind, TrustGraph, TypedEdge};
 use sec_inventory::{
     exposure_graph, AuthKind, EntryPoint, Inventory, Method, SourceKind, UnauthenticatedMatrix,
