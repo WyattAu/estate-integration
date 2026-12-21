@@ -191,6 +191,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "algo-stream"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f971f380da26c1aaa2002cc190d18fa2d48dc0d1d86122f7ca76ccca1078adcf"
+dependencies = [
+ "algo-accum",
+ "libm",
+]
+
+[[package]]
 name = "alloc-kit"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -280,7 +290,7 @@ version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -291,7 +301,7 @@ checksum = "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -1413,7 +1423,7 @@ version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "99ff798d73af1adff24b3ad176909c171e63f2d6c03b24a898afc1ec04fe4def"
 dependencies = [
- "algo-stream",
+ "algo-stream 0.2.1",
  "critical-section",
 ]
 
@@ -2376,24 +2386,24 @@ checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 
 [[package]]
 name = "ds-arena"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2dcf997aa62536361f995e40126c6126c76e8357acc7b4464dd7e96ff2aad99"
+checksum = "f475fb9a8a5933b8a4d6d65ddeee51a32205a85804a2e62c17342e4c8775aeca"
 dependencies = [
  "bytemuck",
 ]
 
 [[package]]
 name = "ds-mpmc"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82d5d28605e8d3b3a6d1b5341c8faf224a36c83ad2bdbb922e7a5cdc7e28f7e9"
+checksum = "c22220f1b5c713bac8b8e79f0b242e30b85a07c7198315f9df4234d3245eef2e"
 
 [[package]]
 name = "ds-ring"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ff320246e19e07635f9e85da4df380bc07fda269cebb6b63e1c91cbb1165644"
+checksum = "e0106e13ce5e6a040e6aa39fe7a7f44a7073198b1f373a0cb499e3c9fefda71b"
 dependencies = [
  "loom",
 ]
@@ -2742,7 +2752,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2787,7 +2797,7 @@ dependencies = [
  "algo-accum",
  "algo-rng",
  "algo-search",
- "algo-stream",
+ "algo-stream 0.3.0",
  "alloc-kit",
  "ap-kit",
  "api-paginate",
@@ -5524,7 +5534,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6267,18 +6277,18 @@ checksum = "13bee6c73da26345c729282832b60b0363cf3dd9f4bfd81d8551b7a1c889a113"
 
 [[package]]
 name = "pipe-async"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23baefa448e2edeb9a7c83a8c4125173651c13ba25aebb1e7922afaed9c090c2"
+checksum = "aafef127f455cdc2750af99ace33d80e0ecc09abb383075bb5ae7225f8cb5ad4"
 dependencies = [
  "ds-ring",
 ]
 
 [[package]]
 name = "pipe-handoff"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1793cb90b3e6d65326342d71e0602bb9657ac4a996cb37c0242165b23876d2c9"
+checksum = "af622e48891cbf556265cd28486ec2f2fa4b44159f60a2b96f6348c13e5068f6"
 dependencies = [
  "ds-ring",
 ]
@@ -6741,7 +6751,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -7425,7 +7435,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -7494,7 +7504,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -8151,7 +8161,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -8395,7 +8405,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "psm",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -8819,7 +8829,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -8837,7 +8847,7 @@ version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8c27177b12a6399ffc08b98f76f7c9a1f4fe9fc967c784c5a071fa8d93cf7e1"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -10698,7 +10708,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
@@ -11430,7 +11440,7 @@ dependencies = [
  "memchr",
  "nix 0.32.0",
  "typed-path",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
  "zeroize",
  "zopfli",
 ]
