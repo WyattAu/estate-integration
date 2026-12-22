@@ -290,7 +290,7 @@ version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
 dependencies = [
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -301,7 +301,7 @@ checksum = "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1280,7 +1280,7 @@ dependencies = [
  "chrono",
  "getrandom 0.3.4",
  "getrandom 0.4.3",
- "oauth-toolkit",
+ "oauth-toolkit 0.4.2",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -2752,7 +2752,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2784,6 +2784,12 @@ dependencies = [
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "estate-engine-core"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2cc73ec1548684e80de5e772dfdd294f93d198993d2ef27e9c17fc752d754432"
 
 [[package]]
 name = "estate-integration"
@@ -2891,7 +2897,7 @@ dependencies = [
  "mp4-core",
  "multi-chain-wallet",
  "num-linalg",
- "oauth-toolkit",
+ "oauth-toolkit 0.5.0",
  "obs-journey",
  "obs-sample",
  "obs-slo",
@@ -5534,7 +5540,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5685,6 +5691,31 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "shared-state",
+ "thiserror 2.0.21",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
+name = "oauth-toolkit"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe1f08c28d5a803d6cb1d903700f2e1265dc53e37c143f7d9e8fd209cac2150e"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "hex",
+ "hmac 0.12.1",
+ "jsonwebtoken 9.3.1",
+ "parking_lot 0.12.5",
+ "rand 0.9.5",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared-state",
+ "subtle",
  "thiserror 2.0.21",
  "tokio",
  "urlencoding",
@@ -6149,9 +6180,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "percentile-kit"
-version = "1.1.0"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21a5cb2265aa3b1f294e67a225f73b91305ba4c7acb4599e4269634aeaa015f3"
+checksum = "8e7282305bdca90ee9fbd006c2c9feaba674937f8ed6700e8ccb8bb20c8ad53f"
 dependencies = [
  "serde",
  "serde_json",
@@ -6751,7 +6782,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7435,7 +7466,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7504,7 +7535,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8161,7 +8192,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8405,7 +8436,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "psm",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8829,7 +8860,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8847,7 +8878,7 @@ version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8c27177b12a6399ffc08b98f76f7c9a1f4fe9fc967c784c5a071fa8d93cf7e1"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -9777,10 +9808,12 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "uring-kit"
-version = "0.1.5"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "967fe32011d9a1dacf624f5726e95473ea1159f3ece85926ac344847a9abb337"
+checksum = "a946646f1f7dbc72ce81bb4d2f9884b69a40ac5f5061fbb4a788e2ce6d68c6ee"
 dependencies = [
+ "estate-engine-core",
+ "hash-fast",
  "io-uring",
  "libc",
  "socket2",
@@ -10708,7 +10741,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.48.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -11440,7 +11473,7 @@ dependencies = [
  "memchr",
  "nix 0.32.0",
  "typed-path",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
  "zeroize",
  "zopfli",
 ]

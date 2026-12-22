@@ -84,7 +84,7 @@ idempotency-kit = "=1.0.1"                   # tests/idempotent_webhook.rs (defa
 # major and the durable-journal suite runs on the current release. See the
 # README round-6 finding for what the hold was and what released it.
 outbox-kit = "=0.2.2"                        # tests/outbox_dispatch.rs (default: memory+dispatch)
-percentile-kit = "=1.1.0"                    # tests/percentile_report.rs (default: tracker+report)
+percentile-kit = "=1.2.0"                    # tests/percentile_report.rs (default: tracker+report)
 chaos-kit = "=0.1.2"                         # tests/chaos_resilience.rs (default: tower+tokio-test)
 metrics-kit = "=1.0.1"                       # tests/metrics_scrape.rs
 # HELD at 1.1.2 (cycle 13, iteration 3): 2.2.3's published lib does not
@@ -109,7 +109,7 @@ clock-kit = { version = "=0.1.2", features = ["tsc"] }  # tests/clock_precision.
 book-kit = "=0.1.1"                          # tests/book_feed.rs
 wire-kit = "=0.1.1"                          # tests/book_feed.rs
 hw-kit = { version = "=0.1.1", features = ["libc"] }    # tests/hw_pinned_hotpath.rs (`libc`: sched_setaffinity pinning)
-uring-kit = "=0.1.5"                         # tests/uring_proxy.rs
+uring-kit = "=0.2.7"                         # tests/uring_proxy.rs
 ledger-kit = "=1.0.2"                        # tests/ledger_settlement.rs (default: audit+outbox), tests/money_stack.rs
 
 # --- round 6: the accounting core -------------------------------------------
@@ -213,7 +213,7 @@ envstack = "=1.0.1"                      # tests/flags_and_lifecycle.rs (layer p
 # crate, never against itself.
 cryptkit = "=0.1.1"                      # tests/crypto_auth.rs (HMAC vs RFC 4231, constant-time eq)
 webauthn-kit = "=1.0.1"                  # tests/crypto_auth.rs (challenges, base64url, sign counts)
-oauth-toolkit = "=0.4.2"                 # tests/crypto_auth.rs (PKCE vs RFC 7636, CSRF store)
+oauth-toolkit = "=0.5.0"                 # tests/crypto_auth.rs (PKCE vs RFC 7636, CSRF store)
 multi-chain-wallet = "=0.3.1"            # tests/crypto_auth.rs (key derivation)
 rust_decimal_macros = "1"                     # tests/money_stack.rs (dec!)
 policy-kit = "=0.1.1"                        # tests/policy_gateway.rs (default: json)
