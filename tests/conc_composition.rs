@@ -882,27 +882,28 @@ fn exec_ops_file_futures_drive_over_a_mocked_op_context() {
     // chunks over the 64-byte pool), then read it back through FileRead.
     let payload: Vec<u8> = (0..200_u32).map(|i| (i % 251) as u8).collect();
     let ctx = Arc::new(Mutex::new(MockCtx::new(vec![0_u8; 256])));
+    let rctx: Arc<Mutex<dyn exec_ops::OpContext + Send>> = ctx.clone();
     let mut ex = Executor::new();
     ex.block_on(async {
         let (ctx_w, payload) = (Arc::clone(&ctx), payload.clone());
         let write = FileWrite::new(ctx_w, 7, 0, &payload);
         write.await.expect("all chunks written inline");
 
-        let read = FileRead::new(Arc::clone(&ctx), 7, 0, vec![0_u8; BUF]);
+        let read = FileRead::new(Arc::clone(&rctx), 7, 0, vec![0_u8; BUF]);
         let (res, buf) = read.await;
         let n = res.expect("inline read");
         assert_eq!(n, BUF, "a full pool chunk came back");
         assert_eq!(&buf[..16], &payload[..16], "read-back matches the write");
 
         // A second read at a later offset crosses the write's chunking.
-        let read = FileRead::new(Arc::clone(&ctx), 7, 128, vec![0_u8; BUF]);
+        let read = FileRead::new(Arc::clone(&rctx), 7, 128, vec![0_u8; BUF]);
         let (res, buf) = read.await;
         assert_eq!(res.expect("offset read"), 64);
         assert_eq!(&buf[..8], &payload[128..136]);
 
         // Small-buffer invariant: shorter than one pool chunk is a typed
         // error, and the slot is released for the next op.
-        let read = FileRead::new(Arc::clone(&ctx), 7, 0, vec![0_u8; BUF - 1]);
+        let read = FileRead::new(Arc::clone(&rctx), 7, 0, vec![0_u8; BUF - 1]);
         let (res, _) = read.await;
         assert!(res.is_err(), "small buffer refused with a typed error");
     });
@@ -935,7 +936,7 @@ fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
     let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(signing_key.serialize_der());
 
     let mut roots = rustls::RootCertStore::empty();
-    roots.add(cert_der).expect("root added");
+    roots.add(cert_der.clone()).expect("root added");
     let client_config = Arc::new(
         rustls::ClientConfig::builder()
             .with_root_certificates(roots)
@@ -944,8 +945,8 @@ fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
     let server_config = Arc::new(
         rustls::ServerConfig::builder()
             .with_no_client_auth()
-            .with_single_cert(vec![rustls::pki_types::CertificateDer::from(cert_der)],
-                              key_der)
+            .with_single_cert(vec![rustls::pki_types::CertificateDer::from(cert_der.clone())],
+                              rustls::pki_types::PrivateKeyDer::Pkcs8(key_der))
             .expect("server config"),
     );
 
