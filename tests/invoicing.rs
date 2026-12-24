@@ -90,12 +90,11 @@ fn chart() -> Ledger {
 /// depending on which one you hold.
 #[test]
 fn a_value_and_a_minor_unit_count_print_alike_and_mean_different_things() {
-    use decimal_money::Currency as DecimalCurrency;
     use ledger_kit::MonetaryAmount;
     use rust_decimal::Decimal as RustDecimal;
 
     // The value 10.00, held as a decimal.
-    let value = MonetaryAmount::new(RustDecimal::new(1_000, 2), DecimalCurrency::USD);
+    let value = MonetaryAmount::new(RustDecimal::new(1_000, 2), ledger_kit::Currency::USD);
     // Note the rendering difference too: `MonetaryAmount` formats with a symbol
     // and `Amount` does not, so even the string a report prints is not the same.
     // Any comparison between the two that goes through formatting is comparing
@@ -216,7 +215,7 @@ fn both_ledgers_refuse_the_same_unbalanced_fact() {
     let account = ledger_kit::AccountId::new("1200").expect("valid account id");
     let amount = ledger_kit::MonetaryAmount::new(
         rust_decimal::Decimal::new(10_000, 2),
-        decimal_money::Currency::USD,
+        ledger_kit::Currency::USD,
     );
     let same = ledger_kit::Posting::new(
         account.clone(),

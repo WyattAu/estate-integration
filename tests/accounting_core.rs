@@ -39,13 +39,12 @@
 //! on a value that is representable in both, or a product that sums with one and
 //! reports with the other is wrong by a rounding mode.
 
-use decimal_money::Currency;
 use double_entry::{
     currencies, Account, AccountId, AccountType, Amount, EntryState, JournalEntry, Ledger, Line,
     PostError, RoundingMode,
 };
 use idempotency_kit::IdempotencyKey;
-use ledger_kit::LedgerError;
+use ledger_kit::{Currency, LedgerError};
 
 fn usd(minor_units: i64) -> Amount {
     Amount::minor(minor_units, currencies::USD)

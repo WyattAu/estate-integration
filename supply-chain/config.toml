@@ -713,6 +713,14 @@ criteria = "safe-to-run"
 version = "1.1.2"
 criteria = "safe-to-deploy"
 
+# 2.0.0 reviewed via `cargo vet diff decimal-money 1.1.2 2.0.0`: additive
+# Currency::USDC variant (x402 REQ-1) — variant + metadata + parse + serde +
+# tests, no unsafe, no new capabilities; 1.1.2 stays exempt while ledger-kit
+# and billing-kit still consume ^1.
+[[exemptions.decimal-money]]
+version = "2.0.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.delta-kit]]
 version = "0.2.2"
 criteria = "safe-to-deploy"

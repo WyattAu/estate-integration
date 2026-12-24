@@ -144,11 +144,20 @@ invoice-kit = "=2.0.0"                    # tests/invoicing.rs (AR invoicing, EN
 vat-rules = "=0.1.1"                     # tests/payable.rs (the AR/AP shared tax vocabulary)
 ap-kit = "=0.1.5"                       # tests/payable.rs (AP: recoverability, three-way split)
 double-entry = "=0.1.1"                    # tests/accounting_core.rs (the accounting core)
-decimal-money = "=1.1.2"                      # tests/money_stack.rs
+decimal-money = "=2.0.0"                      # tests/money_stack.rs (direct: pure money suite + USDC)
 # 0.2.0 (published 2026-10-05 by this loop): realigns decimal-money from
 # ^0.2 to ^1, which is the version ledger-kit uses. Until this release the
 # graph held two majors of the estate's money crate and `Price::gross()`
 # could not be handed to `Ledger::post` — see the README round-7 finding.
+# 2.0.0 (2026-12, this loop's PR #9): adds Currency::USDC (x402 REQ-1, six
+# decimals), appended last so earlier variants' discriminants do not move.
+# ledger-kit 1.0.2 / billing-kit 0.2.1 still declare decimal-money ^1, so the
+# graph transiently holds two majors again: every ledger/billing crossing in
+# the tests names the shared ^1 type through ledger_kit::Currency (see
+# LedgerCurrency in tests/money_stack.rs), while the pure money suite and the
+# USDC exercises run on 2.0.0 directly. The majors reunify — and the direct
+# import becomes the crossing type again — when ledger-kit and billing-kit
+# release against decimal-money ^2.
 billing-kit = "=0.2.1"                        # tests/money_stack.rs (default: serde)
 sheet-engine = "=0.1.2"                       # tests/money_stack.rs (formula-driven report), tests/spreadsheet_engine.rs (engine + recalc)
 sheet-core = "=0.1.2"                         # tests/money_stack.rs (cell vocabulary)

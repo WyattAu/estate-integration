@@ -681,7 +681,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f66072f751540bef6fad134f0d6ea4a495372a0973f94924c911cd2fa8edca98"
 dependencies = [
  "base64 0.22.1",
- "decimal-money",
+ "decimal-money 1.1.2",
  "hmac 0.12.1",
  "rust_decimal",
  "serde",
@@ -2130,6 +2130,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "decimal-money"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "893b7ff3c434eb76084da837ed1e66a1a5c6807f7f3c6cca438dd36acd7616bc"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "delta-kit"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2837,7 +2848,7 @@ dependencies = [
  "crdts-kit",
  "cryptkit",
  "dbc-parse",
- "decimal-money",
+ "decimal-money 2.0.0",
  "delta-kit",
  "docs-compiler",
  "docs-core",
@@ -4844,7 +4855,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e2a322e4f224ed9cf9974ccd91b2f287a41d8ff7a2cf094a8e7d758f864bd10"
 dependencies = [
  "async-trait",
- "decimal-money",
+ "decimal-money 1.1.2",
  "idempotency-kit",
  "outbox-kit",
  "serde_json",
