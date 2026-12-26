@@ -937,6 +937,10 @@ criteria = "safe-to-deploy"
 version = "1.1.1"
 criteria = "safe-to-deploy"
 
+[[exemptions.estate-engine-core]]
+version = "0.1.5"
+criteria = "safe-to-deploy"
+
 [[exemptions.etcetera]]
 version = "0.8.0"
 criteria = "safe-to-deploy"
@@ -1845,6 +1849,10 @@ criteria = "safe-to-run"
 version = "0.4.2"
 criteria = "safe-to-deploy"
 
+[[exemptions.oauth-toolkit]]
+version = "0.5.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.objc2-core-services]]
 version = "0.3.2"
 criteria = "safe-to-deploy"
@@ -2003,6 +2011,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.percentile-kit]]
 version = "1.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.percentile-kit]]
+version = "1.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.petgraph]]
@@ -3207,6 +3219,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.uring-kit]]
 version = "0.1.5"
+criteria = "safe-to-deploy"
+
+[[exemptions.uring-kit]]
+version = "0.2.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.url]]
