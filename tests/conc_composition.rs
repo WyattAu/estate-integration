@@ -1019,3 +1019,581 @@ impl Duplex for MemDuplex {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Section 10: the io_uring plane — uring-http × ds-ring (pure surface,
+// always runs) and uring-kit 0.2 × exec-driver × exec-ops × exec-core
+// (the kernel-gated file leg, hermetic per the uring_proxy rule).
+// ---------------------------------------------------------------------------
+
+use exec_driver::{DriverHandle, UringDriver};
+use futures::future::join_all;
+use uring_http::http::{parse, Method};
+use uring_http::json::{feed_json_len, post_json_len, write_feed_json, write_post_json, PostRef};
+
+/// One HTTP/1.1 response: status line, Content-Length, blank line, body.
+fn http_response(status: &[u8], body: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(status.len() + body.len() + 48);
+    out.extend_from_slice(b"HTTP/1.1 ");
+    out.extend_from_slice(status);
+    out.extend_from_slice(b"\r\nContent-Length: ");
+    out.extend_from_slice(body.len().to_string().as_bytes());
+    out.extend_from_slice(b"\r\n\r\n");
+    out.extend_from_slice(body);
+    out
+}
+
+/// Byte substring probe (`haystack` contains `needle`), no str dependency.
+fn windows_contains(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|w| w == needle)
+}
+
+/// Split an HTTP/1.1 response into (head, body) at the first CRLFCRLF.
+fn body_of(resp: &[u8]) -> (&[u8], &[u8]) {
+    let sep = resp
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .expect("header terminator");
+    (&resp[..sep], &resp[sep + 4..])
+}
+
+/// The uring-http-kit truth table as one pure pipeline stage: parse →
+/// route → fixed-shape JSON render. Error precedence: 401 (missing auth)
+/// before body checks on POST; 400 for a non-numeric post id; 404 for
+/// every other path. Parse failures never panic (the totality contract).
+fn route_render(req: &[u8]) -> Vec<u8> {
+    let parsed = match parse(req) {
+        Ok(p) => p,
+        Err(_) => return http_response(b"400 Bad Request", b"bad request"),
+    };
+    match parsed.method {
+        Method::Get if parsed.target == b"/feed" => {
+            let posts = [
+                PostRef {
+                    id: 1,
+                    body: b"first",
+                    created_at: b"2025-12-31T23:59:19.409Z",
+                    author: b"wyatt",
+                    like_count: 3,
+                },
+                PostRef {
+                    id: 2,
+                    body: b"second",
+                    created_at: b"2026-01-01T00:00:00.000Z",
+                    author: b"veyra",
+                    like_count: 4,
+                },
+            ];
+            let len = feed_json_len(&posts);
+            let mut body = vec![0_u8; len];
+            assert_eq!(
+                write_feed_json(&mut body, &posts),
+                len,
+                "writer matches its own length prepass"
+            );
+            http_response(b"200 OK", &body)
+        }
+        Method::Get if parsed.target.starts_with(b"/posts/") => {
+            let id = &parsed.target[b"/posts/".len()..];
+            let id = std::str::from_utf8(id).ok().and_then(|s| s.parse::<i64>().ok());
+            let Some(n) = id else {
+                return http_response(b"400 Bad Request", b"invalid post id");
+            };
+            let post = PostRef {
+                id: n,
+                body: b"hello \"world\"\n",
+                created_at: b"2025-12-31T23:59:19.409Z",
+                author: b"wyatt",
+                like_count: 7,
+            };
+            let len = post_json_len(&post);
+            let mut body = vec![0_u8; len];
+            assert_eq!(
+                write_post_json(&mut body, &post),
+                len,
+                "writer matches its own length prepass"
+            );
+            http_response(b"200 OK", &body)
+        }
+        Method::Post if parsed.target == b"/posts" => {
+            // 401 beats body validation (the truth table's precedence).
+            let Some(auth) = parsed.authorization else {
+                return http_response(b"401 Unauthorized", b"unauthorized");
+            };
+            let cl = parsed
+                .content_length
+                .filter(|&l| req.len() >= parsed.body_start + l);
+            let Some(cl) = cl else {
+                return http_response(b"400 Bad Request", b"missing or short body");
+            };
+            let post = PostRef {
+                id: 1,
+                body: &req[parsed.body_start..parsed.body_start + cl],
+                created_at: b"2026-01-01T00:00:00.000Z",
+                author: auth,
+                like_count: 0,
+            };
+            let len = post_json_len(&post);
+            let mut body = vec![0_u8; len];
+            write_post_json(&mut body, &post);
+            http_response(b"201 Created", &body)
+        }
+        _ => http_response(b"404 Not Found", b"not found"),
+    }
+}
+
+/// Section 10 (pure surface, always runs) — uring-http × ds-ring: seven
+/// requests parse → route → render, and every response travels through a
+/// bounded SpscRing under backpressure (a full ring hands the response
+/// BACK — the producer drains, never drops). The ring's FIFO order is the
+/// request order; each response's Content-Length matches its body, and
+/// the JSON template's escape shapes are on the wire byte-exact.
+#[test]
+fn uring_http_pipeline_renders_through_the_bounded_ring() {
+    let requests: [Vec<u8>; 7] = [
+        b"GET /posts/42 HTTP/1.1\r\nHost: x\r\n\r\n".to_vec(),
+        b"GET /posts/7 HTTP/1.1\r\n\r\n".to_vec(),
+        b"GET /feed HTTP/1.1\r\nHost: x\r\n\r\n".to_vec(),
+        b"GET /posts/abc HTTP/1.1\r\n\r\n".to_vec(),
+        b"GET /nope HTTP/1.1\r\n\r\n".to_vec(),
+        // No Authorization header: 401 wins over the perfectly good body.
+        b"POST /posts HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello".to_vec(),
+        b"POST /posts HTTP/1.1\r\nAuthorization: Bearer tok\r\nContent-Length: 13\r\n\r\npayload bytes".to_vec(),
+    ];
+
+    let ring: SpscRing<Vec<u8>, 4> = SpscRing::new();
+    let mut served: Vec<Vec<u8>> = Vec::new();
+    let mut backpressure_hits = 0;
+    for req in &requests {
+        let mut resp = route_render(req);
+        loop {
+            match ring.try_push(resp) {
+                None => break,
+                Some(back) => {
+                    backpressure_hits += 1;
+                    resp = back;
+                    while let Some(older) = ring.try_pop() {
+                        served.push(older);
+                    }
+                }
+            }
+        }
+    }
+    while let Some(resp) = ring.try_pop() {
+        served.push(resp);
+    }
+    assert!(
+        backpressure_hits >= 1,
+        "the run overflowed the ring at least once"
+    );
+    assert_eq!(
+        served.len(),
+        7,
+        "every response drained exactly once, in request order"
+    );
+
+    // FIFO: served[i] answers requests[i].
+
+    // 0: GET /posts/42 → 200, the full post JSON with escaped shapes.
+    let (head, body) = body_of(&served[0]);
+    assert!(head.starts_with(b"HTTP/1.1 200 OK"), "post read is 200");
+    let p42 = PostRef {
+        id: 42,
+        body: b"hello \"world\"\n",
+        created_at: b"2025-12-31T23:59:19.409Z",
+        author: b"wyatt",
+        like_count: 7,
+    };
+    assert_eq!(
+        body.len(),
+        post_json_len(&p42),
+        "body length matches the template prepass"
+    );
+    let mut expected = vec![0_u8; post_json_len(&p42)];
+    write_post_json(&mut expected, &p42);
+    assert_eq!(body, expected, "post JSON bytes match the template writer");
+    assert!(
+        windows_contains(body, b"\\u000a"),
+        "the newline went out \\u-escaped"
+    );
+    assert!(
+        windows_contains(body, b"\\\"world\\\""),
+        "the quotes went out backslash-escaped"
+    );
+    assert!(
+        windows_contains(head, format!("Content-Length: {}", body.len()).as_bytes()),
+        "Content-Length matches the body exactly"
+    );
+
+    // 1: GET /posts/7 → 200 with that parsed id on the wire.
+    let (_, body) = body_of(&served[1]);
+    assert!(
+        windows_contains(body, b"\"id\":7"),
+        "the parsed id fed the template"
+    );
+
+    // 2: GET /feed → 200, the posts array wrapped once.
+    let (head, body) = body_of(&served[2]);
+    assert!(head.starts_with(b"HTTP/1.1 200 OK"));
+    assert!(
+        body.starts_with(b"{\"posts\":[") && body.ends_with(b"]}"),
+        "feed wrapper shape"
+    );
+    assert!(
+        windows_contains(head, format!("Content-Length: {}", body.len()).as_bytes()),
+        "Content-Length matches the body exactly"
+    );
+
+    // 3: GET /posts/abc → 400 invalid post id.
+    let (head, body) = body_of(&served[3]);
+    assert!(head.starts_with(b"HTTP/1.1 400 Bad Request"));
+    assert_eq!(body, b"invalid post id");
+
+    // 4: GET /nope → 404.
+    let (head, _) = body_of(&served[4]);
+    assert!(head.starts_with(b"HTTP/1.1 404 Not Found"));
+
+    // 5: POST /posts without auth → 401 (precedence over body checks).
+    let (head, body) = body_of(&served[5]);
+    assert!(head.starts_with(b"HTTP/1.1 401 Unauthorized"));
+    assert_eq!(body, b"unauthorized");
+
+    // 6: POST /posts with auth → 201, request body echoed into the JSON.
+    let (head, body) = body_of(&served[6]);
+    assert!(head.starts_with(b"HTTP/1.1 201 Created"));
+    assert!(
+        windows_contains(body, b"payload bytes"),
+        "the parsed body view fed the template"
+    );
+    assert!(
+        windows_contains(body, b"Bearer tok"),
+        "the parsed Authorization value fed the template"
+    );
+}
+
+/// Section 10 (kernel-gated leg) — uring-kit 0.2 × exec-driver × exec-ops
+/// × exec-core: a disjoint-offset file write batch (one future per chunk,
+/// submitted as one join_all pass over the pool) then a read-back batch,
+/// driven by the executor over the real ring. Per-token CQE routing lands
+/// each completion on exactly its own future; the await barrier between
+/// the phases is the submission-order class (every write completes before
+/// any read starts), and the read-backs prove no lost or interleaved
+/// chunk. Teardown is exact: async close, zero in-flight ops, every
+/// registered-buffer slot released. Hermetic per the uring_proxy house
+/// rule: where the kernel or its seccomp policy denies the ring, report
+/// the skip and return — the pure leg above still ran everywhere.
+#[test]
+fn uring_driver_file_batch_through_executor_teardown_is_clean() {
+    const CHUNKS: usize = 6;
+    const CHUNK: usize = 512;
+    const POOL: usize = 8;
+
+    if !UringDriver::available() {
+        eprintln!("skip: probe says this kernel cannot run io_uring; kernel leg skipped");
+        return;
+    }
+    let driver = match UringDriver::with_pool(32, POOL, CHUNK) {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("skip: ring creation denied by the host: {e}; kernel leg skipped");
+            return;
+        }
+    };
+    let handle = DriverHandle::new(Arc::new(Mutex::new(driver)));
+    let mut ex = Executor::with_driver(handle.driver());
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    let path = dir.path().join("conc10-uring.bin");
+    let payload: Vec<Vec<u8>> = (0..CHUNKS).map(|i| vec![i as u8 + 1; CHUNK]).collect();
+
+    ex.block_on(async {
+        let file = handle.create(&path).expect("driver create");
+
+        // Phase 1 — the whole write batch in one concurrent pass: every
+        // future submits on first poll (SQE order = poll order), and the
+        // driver routes each CQE back to its own slab key.
+        let writes: Vec<_> = (0..CHUNKS)
+            .map(|i| file.write_at((i * CHUNK) as u64, &payload[i]))
+            .collect();
+        for (i, res) in join_all(writes).await.into_iter().enumerate() {
+            res.unwrap_or_else(|e| panic!("write chunk {i} failed: {e}"));
+        }
+
+        // Phase 2 — read-backs start only after EVERY write completed
+        // (the await barrier is the order guarantee across phases).
+        let reads: Vec<_> = (0..CHUNKS)
+            .map(|i| file.read_at((i * CHUNK) as u64, vec![0_u8; CHUNK]))
+            .collect();
+        for (i, (res, buf)) in join_all(reads).await.into_iter().enumerate() {
+            let n = res.unwrap_or_else(|e| panic!("read chunk {i} failed: {e}"));
+            assert_eq!(
+                n, CHUNK,
+                "chunk {i}: the full registered-buffer chunk came back"
+            );
+            assert!(
+                buf.iter().all(|&b| b == i as u8 + 1),
+                "chunk {i}: read-back matches the disjoint-offset write"
+            );
+        }
+
+        file.close().await.expect("async close through the ring");
+    });
+
+    assert_eq!(
+        handle.inflight_ops(),
+        0,
+        "no leaked in-flight ops after teardown"
+    );
+    assert_eq!(
+        handle.pool_free_slots(),
+        POOL,
+        "every registered-buffer slot released"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Section 11: rt-perf × rt-counters × ds-ring (× exec-core × ds-mpmc from
+// sections 1/7) — the measurement plane over the compositions above.
+// ---------------------------------------------------------------------------
+
+use exec_core::sleep;
+use rt_counters::{CounterKind, DecreasePolicy, DeltaIntegrity};
+use rt_perf::{oracle, CgroupThrottle, PerfCounters, PerfReadings, PressureResource, Psi, Softirqs};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+/// Section 11 — a #[test]-shaped benchmark (deliberately not a bench
+/// target: it must run in the suite's gates). N one-shot producer tasks
+/// hand timestamped items through the mpmc on the executor; one consumer
+/// OS thread times each handoff. Assertions are sanity bounds only (all
+/// items exactly once; ordered percentiles; a generous 1 s p99 cap) — no
+/// tight latency numbers that could flake on a loaded runner. The p50/p99
+/// land in an estate.data-shaped line on stderr. rt-perf's kernel parsers
+/// wrap the window (live reads best-effort, skipped where the host hides
+/// the surface) and must agree with the crate's forever-oracle on
+/// kernel-shaped synthetic text; the ring keeps exactly the drain's
+/// arrival-order tail.
+#[test]
+fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
+    const N: usize = 512;
+    const RING_TAIL: usize = 64;
+    const DEADLINE_TICKS: usize = 30_000; // 30 s of 1 ms ticks
+
+    let ns_since_epoch = |t: SystemTime| {
+        t.duration_since(UNIX_EPOCH)
+            .expect("system clock before the epoch")
+            .as_nanos() as u64
+    };
+
+    // Kernel introspection around the measured window (best effort:
+    // report and continue where the host hides the surface).
+    let started_at = SystemTime::now();
+    let psi_before = Psi::read(PressureResource::Cpu).ok();
+    let cg_before = CgroupThrottle::read().ok();
+
+    let queue: Arc<MpmcQueue<(Instant, u64), N>> = Arc::new(MpmcQueue::new());
+    let pushed = Arc::new(AtomicUsize::new(0));
+
+    // One consumer OS thread drains everything, timing each handoff; the
+    // ring is the bounded tail window (last RING_TAIL latencies, arrival
+    // order — the drain's tail, capped by the ring).
+    let consumer = {
+        let queue = Arc::clone(&queue);
+        std::thread::spawn(move || {
+            let mut latencies = Vec::with_capacity(N);
+            let mut indices = Vec::with_capacity(N);
+            let mut tail: SampleRing<u64, RING_TAIL> = SampleRing::new();
+            while indices.len() < N {
+                if let Some((t0, idx)) = queue.try_pop() {
+                    let lat = t0.elapsed().as_nanos() as u64;
+                    let _evicted = tail.push(lat);
+                    latencies.push(lat);
+                    indices.push(idx);
+                } else {
+                    std::thread::yield_now();
+                }
+            }
+            (latencies, indices, tail)
+        })
+    };
+
+    let mut ex = Executor::new();
+    for i in 0..N as u64 {
+        let (queue, pushed) = (Arc::clone(&queue), Arc::clone(&pushed));
+        ex.spawn(async move {
+            let t0 = Instant::now();
+            // Capacity covers the whole run: a push can never be handed
+            // back here (N items into an N-slot queue), so the one-shot
+            // task never spins (the LIFO ready queue starves spinners —
+            // see inc-exec-lifo-ready-queue-starvation).
+            assert!(
+                queue.try_push((t0, i)).is_none(),
+                "queue capacity covers the run"
+            );
+            pushed.fetch_add(1, Ordering::Relaxed);
+        });
+    }
+
+    // Drive the executor until every producer task ran. The main future
+    // parks on the timer wheel each tick — never a yield-spin on the LIFO
+    // ready queue.
+    ex.block_on(async {
+        for _ in 0..DEADLINE_TICKS {
+            if pushed.load(Ordering::Relaxed) >= N {
+                return;
+            }
+            sleep(Duration::from_millis(1)).await;
+        }
+        panic!("producer workload did not drain within the 30 s deadline");
+    });
+
+    let (latencies, indices, tail) = consumer.join().expect("consumer thread");
+
+    // The workload completed exactly: no loss, no duplicate — the mpmc
+    // handed each index across exactly once.
+    assert_eq!(indices.len(), N, "every item handed off");
+    let mut sorted_idx = indices.clone();
+    sorted_idx.sort_unstable();
+    assert!(
+        sorted_idx.iter().enumerate().all(|(i, v)| *v == i as u64),
+        "each index exactly once"
+    );
+    assert!(queue.is_empty(), "drained to empty");
+
+    // Percentiles over the measured handoff. Sanity bounds only —
+    // generous caps, no tight latency assertions (loaded-runner safe).
+    let mut sorted = latencies.clone();
+    sorted.sort_unstable();
+    let p50 = sorted[N / 2];
+    let p99 = sorted[(N * 99) / 100];
+    let max = sorted[N - 1];
+    assert!(p50 <= p99 && p99 <= max, "percentiles are ordered");
+    assert!(
+        p99 < 1_000_000_000,
+        "p99 handoff under the generous 1 s cap (got {p99} ns)"
+    );
+
+    // The ring kept exactly the drain's arrival-order tail.
+    let tail_kept: Vec<u64> = tail.iter().copied().collect();
+    assert_eq!(
+        tail_kept,
+        latencies[N - RING_TAIL..],
+        "ring holds the last {RING_TAIL} latencies in arrival order"
+    );
+
+    // Kernel counters around the window: typed, integral, finite.
+    let ended_at = SystemTime::now();
+    if let (Some(before), Some(after)) = (psi_before, Psi::read(PressureResource::Cpu).ok()) {
+        let deltas = after
+            .snapshot(ns_since_epoch(ended_at))
+            .deltas_from(before.snapshot(ns_since_epoch(started_at)), DecreasePolicy::Restart);
+        for d in deltas {
+            assert_eq!(
+                d.kind(),
+                CounterKind::PressureStall,
+                "psi contributes exactly its own counter"
+            );
+            assert!(
+                matches!(
+                    d.integrity(),
+                    DeltaIntegrity::Monotonic | DeltaIntegrity::Restarted
+                ),
+                "psi stall total integral across the window"
+            );
+            if let Some(rate) = d.rate_per_sec() {
+                assert!(rate.is_finite(), "psi rate finite");
+            }
+        }
+    } else {
+        eprintln!("conc rt-perf: /proc/pressure/cpu unavailable; live psi deltas skipped");
+    }
+    if let (Some(before), Some(after)) = (cg_before, CgroupThrottle::read().ok()) {
+        let deltas = after
+            .snapshot(ns_since_epoch(ended_at))
+            .deltas_from(before.snapshot(ns_since_epoch(started_at)), DecreasePolicy::Restart);
+        for d in deltas {
+            assert_eq!(d.kind(), CounterKind::CpuThrottled);
+            assert!(matches!(
+                d.integrity(),
+                DeltaIntegrity::Monotonic | DeltaIntegrity::Restarted
+            ));
+        }
+    } else {
+        eprintln!("conc rt-perf: cgroup cpu.stat unavailable; live throttle deltas skipped");
+    }
+
+    // The estate.data-shaped record of the measurement.
+    eprintln!(
+        "{{\"fmt\":\"estate.data\",\"ver\":1,\"kind\":\"conc.rt-perf\",\"data\":{{\"samples\":{N},\"p50_ns\":{p50},\"p99_ns\":{p99},\"max_ns\":{max}}}}}"
+    );
+
+    // Executor accounting: every spawned producer task completed (no
+    // leak), and the local spawns are all of them.
+    let metrics = ex.metrics();
+    assert_eq!(metrics.tasks_spawned, N as u64, "all producers spawned");
+    assert_eq!(metrics.tasks_completed, N as u64, "no leaked producer tasks");
+
+    // The parsers agree with the forever-oracle on kernel-shaped
+    // synthetic text (deterministic, host-independent).
+    let psi_text = "some avg10=12.34 avg60=5.67 avg300=1.00 total=123456789\nfull avg10=0.12 avg60=0.34 avg300=0.56 total=987654\n";
+    let psi = Psi::parse(psi_text).expect("kernel-shaped psi parses");
+    let (o_some, o_full) = oracle::psi(psi_text).expect("oracle psi");
+    let stall = |s: rt_perf::PsiStall| (s.avg10(), s.avg60(), s.avg300(), s.total_us());
+    assert_eq!(stall(psi.some()), o_some, "psi parser == oracle on some");
+    assert_eq!(psi.full().map(stall), o_full, "psi parser == oracle on full");
+
+    let cg_text = "nr_periods 100\nnr_throttled 7\nthrottled_usec 500\n";
+    let cg = CgroupThrottle::parse_cpu_stat(cg_text).expect("kernel-shaped cpu.stat parses");
+    assert_eq!(
+        (cg.nr_periods(), cg.nr_throttled(), cg.throttled_usec()),
+        oracle::cgroup(cg_text).expect("oracle cgroup"),
+        "cpu.stat parser == oracle"
+    );
+    assert_eq!(cg.throttled_ratio(), Some(0.07));
+
+    // The rt-counters bridge is exact on synthetic deltas.
+    let c1 = CgroupThrottle::parse_cpu_stat("nr_periods 100\nnr_throttled 7\nthrottled_usec 500\n")
+        .expect("t1");
+    let c2 = CgroupThrottle::parse_cpu_stat("nr_periods 200\nnr_throttled 12\nthrottled_usec 900\n")
+        .expect("t2");
+    let mut deltas = c2
+        .snapshot(3_000)
+        .deltas_from(c1.snapshot(1_000), DecreasePolicy::Restart);
+    let d = deltas.next().expect("exactly the throttled counter");
+    assert_eq!(d.kind(), CounterKind::CpuThrottled);
+    assert_eq!(d.delta(), 5, "nr_throttled 7 -> 12");
+    assert_eq!(d.elapsed_ns(), 2_000);
+    assert_eq!(d.integrity(), DeltaIntegrity::Monotonic);
+    assert_eq!(d.rate_per_sec(), Some(2_500_000.0));
+    assert!(deltas.next().is_none(), "one counter per reader");
+
+    // Softirqs parse == oracle; per-CPU rows and totals line up.
+    let sq_text = "            CPU0       CPU1\n  HI:          1          2\n TIMER:        10         20\n";
+    let sq = Softirqs::parse(sq_text).expect("kernel-shaped softirqs parses");
+    let (o_cpus, o_rows) = oracle::softirqs(sq_text).expect("oracle softirqs");
+    assert_eq!(sq.cpus(), o_cpus, "cpu count agrees with the oracle");
+    assert_eq!(sq.cpus(), 2);
+    assert_eq!(sq.total("TIMER"), Some(30), "per-name total across cpus");
+    assert_eq!(
+        sq.row("TIMER").map(|r| r.total()),
+        Some(30),
+        "row total matches"
+    );
+    assert_eq!(
+        sq.row("HI").map(|r| r.counts()),
+        o_rows
+            .iter()
+            .find(|(name, _)| name == "HI")
+            .map(|(_, counts)| counts.as_slice()),
+        "per-cpu counts agree with the oracle"
+    );
+
+    // Microarchitectural derived metrics == oracle.
+    let counters = PerfCounters::new(1_000, 500, 200, 20, 5);
+    assert_eq!(counters.ipc(), oracle::ipc(1_000, 500), "ipc == oracle");
+    assert_eq!(counters.ipc(), Some(2.0));
+    assert_eq!(
+        counters.mpki(20),
+        oracle::mpki(20, 1_000),
+        "mpki == oracle"
+    );
+}
+
