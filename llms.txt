@@ -1,0 +1,13 @@
+# estate-integration
+
+> <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) --> Generated 2026-12-09 from engineering-standards/estate.yml.
+
+- [AGENTS.md](AGENTS.md)
+- [DOGFOOD-COVERAGE.md](DOGFOOD-COVERAGE.md)
+- [PATTERN_ADOPTION.md](PATTERN_ADOPTION.md)
+- [examples](examples/)
+- [sqlite-side](sqlite-side/)
+- [lib.rs](src/lib.rs)
+- [main.rs](src/main.rs)
+- [audits.toml](supply-chain/audits.toml)
+- [tests](tests/)
