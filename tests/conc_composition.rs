@@ -76,9 +76,21 @@ fn ring_backbone_feeds_mpmc_handoff_with_exact_drain() {
         let popped = Arc::clone(&popped);
         consumers.push(std::thread::spawn(move || {
             while drained.load(Ordering::Relaxed) < TOTAL {
-                if let Some(v) = queue.try_pop() {
+                // Pop and log under one lock: the merged log must be the
+                // queue's actual pop order. A pop-then-log split lets the
+                // other consumer's later value append first (a log race,
+                // not a queue-order violation — the mpmc pops in push
+                // order no matter which consumer got them).
+                let got = {
+                    let mut log = popped.lock().expect("popped log");
+                    let got = queue.try_pop();
+                    if let Some(v) = got {
+                        log.push(v);
+                    }
+                    got.is_some()
+                };
+                if got {
                     drained.fetch_add(1, Ordering::Relaxed);
-                    popped.lock().expect("popped log").push(v);
                 } else {
                     std::thread::yield_now();
                 }
@@ -221,7 +233,7 @@ fn lru_evictions_recycle_through_ring_with_capacity_invariant() {
     for k in 6..=12_u64 {
         if let Some(victim) = policy.touch(k) {
             expected_victims.push(victim);
-            let mut v = victim;
+            let v = victim;
             loop {
                 match recycled.try_push(v) {
                     None => break,
@@ -305,9 +317,19 @@ fn hlc_stamps_total_order_across_threads_and_fail_closed_quarantine() {
         let (queue, drained, popped) = (Arc::clone(&queue), Arc::clone(&drained), Arc::clone(&popped));
         consumers.push(std::thread::spawn(move || {
             while drained.load(Ordering::Relaxed) < TOTAL {
-                if let Some((t, l, c)) = queue.try_pop() {
+                // Pop and log under one lock (see section 1): the stamp
+                // log must reflect the queue's pop order, or a consumer
+                // race reorders per-thread stamps in the log alone.
+                let got = {
+                    let mut log = popped.lock().expect("stamp log");
+                    let got = queue.try_pop();
+                    if let Some((t, l, c)) = got {
+                        log.push((t, Hlc { l, c }));
+                    }
+                    got.is_some()
+                };
+                if got {
                     drained.fetch_add(1, Ordering::Relaxed);
-                    popped.lock().expect("stamp log").push((t, Hlc { l, c }));
                 } else {
                     std::thread::yield_now();
                 }
@@ -409,7 +431,7 @@ fn orset_converges_across_four_replicas_with_hlc_stamped_ops() {
     let mut r1 = seed.clone();
     let rm_stamp = r1_clock.propose(base_ms + 100).expect("remove stamp");
     r1.remove(&"x").expect("x present for removal");
-    let mut r1_ops = vec![(rm_stamp, "remove x")];
+    let r1_ops = vec![(rm_stamp, "remove x")];
 
     // r2: concurrently re-add x with its own tag — r2 never observed the
     // removal. Its stamp is taken AFTER r1's removal stamp on the shared
@@ -625,7 +647,7 @@ fn executor_drives_mixed_kit_workload_to_completion() {
     const LRU_CAP: usize = 8;
 
     let mut ex = Executor::new();
-    let handle = ex.handle();
+    let _handle = ex.handle();
     let arena = Arc::new(Mutex::new(Arena::new(4096)));
     let baseline = {
         let mut a = arena.lock().expect("arena");
@@ -858,7 +880,7 @@ fn exec_ops_file_futures_drive_over_a_mocked_op_context() {
             &mut self,
             _token: exec_ops::Token,
             _fd: exec_ops::RawFd,
-            slot: u32,
+            _slot: u32,
             offset: u64,
         ) -> io::Result<Option<u32>> {
             let start = offset as usize;
@@ -870,7 +892,7 @@ fn exec_ops_file_futures_drive_over_a_mocked_op_context() {
             &mut self,
             _token: exec_ops::Token,
             _fd: exec_ops::RawFd,
-            slot: u32,
+            _slot: u32,
             len: usize,
             offset: u64,
         ) -> io::Result<Option<u32>> {
@@ -948,7 +970,7 @@ fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
     let server_config = Arc::new(
         rustls::ServerConfig::builder()
             .with_no_client_auth()
-            .with_single_cert(vec![rustls::pki_types::CertificateDer::from(cert_der.clone())],
+            .with_single_cert(vec![cert_der.clone()],
                               rustls::pki_types::PrivateKeyDer::Pkcs8(key_der))
             .expect("server config"),
     );
