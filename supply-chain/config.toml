@@ -1863,7 +1863,7 @@ criteria = "safe-to-deploy"
 
 [[exemptions.obs-export]]
 version = "0.1.0"
-criteria = "safe-to-deploy"
+criteria = "safe-to-run"
 
 [[exemptions.obs-journey]]
 version = "0.1.0"
@@ -2399,7 +2399,7 @@ criteria = "safe-to-run"
 
 [[exemptions.rt-perf]]
 version = "0.1.0"
-criteria = "safe-to-deploy"
+criteria = "safe-to-run"
 
 [[exemptions.rt-proc]]
 version = "0.1.0"
