@@ -10,6 +10,8 @@
 //! Composed flow: parsed procfs fixtures -> counter snapshots -> typed deltas
 //! with restart/wrap integrity -> allocation rate and churn per work unit.
 
+#![allow(clippy::expect_used, clippy::panic)]
+
 use alloc_kit::Snapshot;
 use rt_alloc_meter::{AllocRate, Churn, LiveSet, WorkUnit};
 use rt_counters::{CounterDelta, CounterKind, CounterReading, DecreasePolicy, DeltaIntegrity};

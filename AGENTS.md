@@ -26,3 +26,16 @@ in the estate-keys skill. Dogfood before writing: `gh search code --owner WyattA
 
 - (lessons that cost real debugging time)
 <!-- end hand-authored -->
+
+## Where the truth lives
+
+| Concern | File |
+|---|---|
+| Contract, hard rules, known traps | `AGENTS.md` |
+| Suite entry points | `src/main.rs`, `src/lib.rs` |
+| Cross-crate dogfooding suites | `tests/` |
+| Working usage examples per stack | `examples/` |
+| SQLite sidecar crate | `sqlite-side/` |
+| Dogfood coverage matrix | `DOGFOOD-COVERAGE.md` |
+| Pattern adoption record | `PATTERN_ADOPTION.md` |
+| Supply-chain audits | `supply-chain/audits.toml` |

@@ -3,6 +3,8 @@
 //! violations -> SLO budget ledger -> multi-window burn policy, plus the
 //! journey phase split merged across shards.
 
+#![allow(clippy::expect_used, clippy::panic)]
+
 use obs_journey::{journey_read, Span};
 use obs_sample::{Sample, SampleRing};
 use obs_slo::{

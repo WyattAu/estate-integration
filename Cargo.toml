@@ -26,16 +26,16 @@ errcode = []
 # between crates, not to a moving dependency.
 algo-accum = "=0.2.1"
 algo-search = "=0.2.0"
-algo-stream = "=0.2.1"
+algo-stream = "=0.3.0"
 algo-rng = "=0.2.0"
 alloc-kit = "=0.1.0"
-ds-ring = "=0.2.0"
-ds-arena = "=0.2.0"
-ds-mpmc = "=0.2.0"
+ds-ring = "=0.2.1"
+ds-arena = "=0.2.1"
+ds-mpmc = "=0.2.1"
 type-fixed = "=0.1.0"
 enc-fixed = "=0.1.0"
-pipe-handoff = "=0.1.0"
-pipe-async = "=0.1.0"
+pipe-handoff = "=0.1.1"
+pipe-async = "=0.1.1"
 math-cat = { version = "=0.1.0", features = ["laws"] }
 math-graph = "=0.1.0"
 test-kit = { version = "=0.1.0", features = [] }
@@ -84,7 +84,7 @@ idempotency-kit = "=1.0.1"                   # tests/idempotent_webhook.rs (defa
 # major and the durable-journal suite runs on the current release. See the
 # README round-6 finding for what the hold was and what released it.
 outbox-kit = "=0.2.2"                        # tests/outbox_dispatch.rs (default: memory+dispatch)
-percentile-kit = "=1.1.0"                    # tests/percentile_report.rs (default: tracker+report)
+percentile-kit = "=1.2.0"                    # tests/percentile_report.rs (default: tracker+report)
 chaos-kit = "=0.1.2"                         # tests/chaos_resilience.rs (default: tower+tokio-test)
 metrics-kit = "=1.0.1"                       # tests/metrics_scrape.rs
 # HELD at 1.1.2 (cycle 13, iteration 3): 2.2.3's published lib does not
@@ -109,7 +109,7 @@ clock-kit = { version = "=0.1.2", features = ["tsc"] }  # tests/clock_precision.
 book-kit = "=0.1.1"                          # tests/book_feed.rs
 wire-kit = "=0.1.1"                          # tests/book_feed.rs
 hw-kit = { version = "=0.1.1", features = ["libc"] }    # tests/hw_pinned_hotpath.rs (`libc`: sched_setaffinity pinning)
-uring-kit = "=0.1.5"                         # tests/uring_proxy.rs
+uring-kit = "=0.2.7"                         # tests/uring_proxy.rs
 ledger-kit = "=1.0.2"                        # tests/ledger_settlement.rs (default: audit+outbox), tests/money_stack.rs
 
 # --- round 6: the accounting core -------------------------------------------
@@ -144,11 +144,20 @@ invoice-kit = "=2.0.0"                    # tests/invoicing.rs (AR invoicing, EN
 vat-rules = "=0.1.1"                     # tests/payable.rs (the AR/AP shared tax vocabulary)
 ap-kit = "=0.1.5"                       # tests/payable.rs (AP: recoverability, three-way split)
 double-entry = "=0.1.1"                    # tests/accounting_core.rs (the accounting core)
-decimal-money = "=1.1.2"                      # tests/money_stack.rs
+decimal-money = "=2.0.0"                      # tests/money_stack.rs (direct: pure money suite + USDC)
 # 0.2.0 (published 2026-10-05 by this loop): realigns decimal-money from
 # ^0.2 to ^1, which is the version ledger-kit uses. Until this release the
 # graph held two majors of the estate's money crate and `Price::gross()`
 # could not be handed to `Ledger::post` — see the README round-7 finding.
+# 2.0.0 (2026-12, this loop's PR #9): adds Currency::USDC (x402 REQ-1, six
+# decimals), appended last so earlier variants' discriminants do not move.
+# ledger-kit 1.0.2 / billing-kit 0.2.1 still declare decimal-money ^1, so the
+# graph transiently holds two majors again: every ledger/billing crossing in
+# the tests names the shared ^1 type through ledger_kit::Currency (see
+# LedgerCurrency in tests/money_stack.rs), while the pure money suite and the
+# USDC exercises run on 2.0.0 directly. The majors reunify — and the direct
+# import becomes the crossing type again — when ledger-kit and billing-kit
+# release against decimal-money ^2.
 billing-kit = "=0.2.1"                        # tests/money_stack.rs (default: serde)
 sheet-engine = "=0.1.2"                       # tests/money_stack.rs (formula-driven report), tests/spreadsheet_engine.rs (engine + recalc)
 sheet-core = "=0.1.2"                         # tests/money_stack.rs (cell vocabulary)
@@ -213,7 +222,7 @@ envstack = "=1.0.1"                      # tests/flags_and_lifecycle.rs (layer p
 # crate, never against itself.
 cryptkit = "=0.1.1"                      # tests/crypto_auth.rs (HMAC vs RFC 4231, constant-time eq)
 webauthn-kit = "=1.0.1"                  # tests/crypto_auth.rs (challenges, base64url, sign counts)
-oauth-toolkit = "=0.4.2"                 # tests/crypto_auth.rs (PKCE vs RFC 7636, CSRF store)
+oauth-toolkit = "=0.5.0"                 # tests/crypto_auth.rs (PKCE vs RFC 7636, CSRF store)
 multi-chain-wallet = "=0.3.1"            # tests/crypto_auth.rs (key derivation)
 rust_decimal_macros = "1"                     # tests/money_stack.rs (dec!)
 policy-kit = "=0.1.1"                        # tests/policy_gateway.rs (default: json)
@@ -396,20 +405,10 @@ exec-core = { version = "=0.3.0", features = ["macros"] }   # tests/conc_composi
 exec-macros = "=0.3.0"                                      # tests/conc_composition.rs (#[exec_macros::test])
 exec-ops = "=0.1.0"                                         # tests/conc_composition.rs (FileRead/FileWrite over a mocked OpContext)
 exec-driver = "=0.3.0"                                      # tests/conc_composition.rs (io_uring driver)
-# Pin the uring-kit major-0.2 substrate exec-driver 0.3.0 was BUILT against
-# (executor-kit's own lock: 0.2.1). uring-kit 0.2.4+ added a REQUIRED
-# `udp_return_buffers` to the `Engine` trait — semver-minor by number, but
-# it breaks every out-of-crate Engine impl, and the published exec-driver
-# 0.3.0 no longer compiles against the resolved 0.2.6 (E0046, found by this
-# suite). Held here until one of the two crates republishes.
-uring-kit = "=0.2.1"                                        # tests/conc_composition.rs (via exec-driver; distinct from the 0.1.5 pin above)
-# Same hold, one layer down: the `Engine` trait lives in estate-engine-core,
-# and 0.1.4 added REQUIRED udp_* methods (0.1.0–0.1.2 have none). With ^0.1
-# resolving to 0.1.4, uring-kit 0.2.1's own `impl Engine for UringEngine`
-# stops compiling (E0046, also found by this suite). executor-kit's lock
-# pairs uring-kit 0.2.1 with estate-engine-core 0.1.1 — held here until the
-# udp-method layer republishes in a coherent set.
-estate-engine-core = "=0.1.1"                               # tests/conc_composition.rs (Engine trait under uring-kit 0.2.1 / exec-driver 0.3.0)
+# The udp-method hold is RELEASED: the coherent set republished
+# (uring-kit 0.2.7 + estate-engine-core 0.1.5, the pin-train resolution).
+# No local pin needed — ^ resolution lands on the coherent pair; the
+# =0.2.7 pin in [dependencies] above governs the unified graph.
 exec-compat = "=0.3.0"                                      # tests/conc_composition.rs (tokio current-thread sidecar)
 exec-tls = "=0.3.0"                                         # tests/conc_composition.rs (rustls state machines over a Duplex)
 hlc-kit = "=0.1.0"                                          # tests/conc_composition.rs (bounded HLC stamping)

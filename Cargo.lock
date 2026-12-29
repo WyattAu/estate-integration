@@ -191,6 +191,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "algo-stream"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f971f380da26c1aaa2002cc190d18fa2d48dc0d1d86122f7ca76ccca1078adcf"
+dependencies = [
+ "algo-accum",
+ "libm",
+]
+
+[[package]]
 name = "alloc-kit"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -671,7 +681,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f66072f751540bef6fad134f0d6ea4a495372a0973f94924c911cd2fa8edca98"
 dependencies = [
  "base64 0.22.1",
- "decimal-money",
+ "decimal-money 1.1.2",
  "hmac 0.12.1",
  "rust_decimal",
  "serde",
@@ -1279,7 +1289,7 @@ dependencies = [
  "chrono",
  "getrandom 0.3.4",
  "getrandom 0.4.3",
- "oauth-toolkit",
+ "oauth-toolkit 0.4.2",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -1422,7 +1432,7 @@ version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "99ff798d73af1adff24b3ad176909c171e63f2d6c03b24a898afc1ec04fe4def"
 dependencies = [
- "algo-stream",
+ "algo-stream 0.2.1",
  "critical-section",
 ]
 
@@ -2129,6 +2139,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "decimal-money"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "893b7ff3c434eb76084da837ed1e66a1a5c6807f7f3c6cca438dd36acd7616bc"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "delta-kit"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2385,24 +2406,24 @@ checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 
 [[package]]
 name = "ds-arena"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2dcf997aa62536361f995e40126c6126c76e8357acc7b4464dd7e96ff2aad99"
+checksum = "f475fb9a8a5933b8a4d6d65ddeee51a32205a85804a2e62c17342e4c8775aeca"
 dependencies = [
  "bytemuck",
 ]
 
 [[package]]
 name = "ds-mpmc"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82d5d28605e8d3b3a6d1b5341c8faf224a36c83ad2bdbb922e7a5cdc7e28f7e9"
+checksum = "c22220f1b5c713bac8b8e79f0b242e30b85a07c7198315f9df4234d3245eef2e"
 
 [[package]]
 name = "ds-ring"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ff320246e19e07635f9e85da4df380bc07fda269cebb6b63e1c91cbb1165644"
+checksum = "e0106e13ce5e6a040e6aa39fe7a7f44a7073198b1f373a0cb499e3c9fefda71b"
 dependencies = [
  "loom",
 ]
@@ -2786,9 +2807,9 @@ dependencies = [
 
 [[package]]
 name = "estate-engine-core"
-version = "0.1.1"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ec95f70d52b6271c4fad5ee926a0093daca863164b2dc3a159e07884d2b8fc0"
+checksum = "2cc73ec1548684e80de5e772dfdd294f93d198993d2ef27e9c17fc752d754432"
 
 [[package]]
 name = "estate-integration"
@@ -2802,7 +2823,7 @@ dependencies = [
  "algo-accum",
  "algo-rng",
  "algo-search",
- "algo-stream",
+ "algo-stream 0.3.0",
  "alloc-kit",
  "ap-kit",
  "api-paginate",
@@ -2836,7 +2857,7 @@ dependencies = [
  "crdts-kit",
  "cryptkit",
  "dbc-parse",
- "decimal-money",
+ "decimal-money 2.0.0",
  "delta-kit",
  "docs-compiler",
  "docs-core",
@@ -2857,7 +2878,6 @@ dependencies = [
  "error-classify",
  "error-classify-derive",
  "error-codes",
- "estate-engine-core",
  "eventbus-kit",
  "exec-compat",
  "exec-core",
@@ -2905,7 +2925,7 @@ dependencies = [
  "mp4-core",
  "multi-chain-wallet",
  "num-linalg",
- "oauth-toolkit",
+ "oauth-toolkit 0.5.0",
  "obs-journey",
  "obs-queue",
  "obs-sample",
@@ -2977,8 +2997,7 @@ dependencies = [
  "uds-kit",
  "ui-text-edit",
  "uring-http",
- "uring-kit 0.1.5",
- "uring-kit 0.2.1",
+ "uring-kit",
  "uuid",
  "validkit",
  "validkit-derive",
@@ -3079,7 +3098,7 @@ dependencies = [
  "estate-engine-core",
  "exec-core",
  "exec-ops",
- "uring-kit 0.2.1",
+ "uring-kit",
 ]
 
 [[package]]
@@ -4927,7 +4946,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e2a322e4f224ed9cf9974ccd91b2f287a41d8ff7a2cf094a8e7d758f864bd10"
 dependencies = [
  "async-trait",
- "decimal-money",
+ "decimal-money 1.1.2",
  "idempotency-kit",
  "outbox-kit",
  "serde_json",
@@ -5789,6 +5808,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "oauth-toolkit"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe1f08c28d5a803d6cb1d903700f2e1265dc53e37c143f7d9e8fd209cac2150e"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "hex",
+ "hmac 0.12.1",
+ "jsonwebtoken 9.3.1",
+ "parking_lot 0.12.5",
+ "rand 0.9.5",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared-state",
+ "subtle",
+ "thiserror 2.0.21",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
 name = "objc2-core-foundation"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6275,9 +6319,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "percentile-kit"
-version = "1.1.0"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21a5cb2265aa3b1f294e67a225f73b91305ba4c7acb4599e4269634aeaa015f3"
+checksum = "8e7282305bdca90ee9fbd006c2c9feaba674937f8ed6700e8ccb8bb20c8ad53f"
 dependencies = [
  "serde",
  "serde_json",
@@ -6403,18 +6447,18 @@ checksum = "13bee6c73da26345c729282832b60b0363cf3dd9f4bfd81d8551b7a1c889a113"
 
 [[package]]
 name = "pipe-async"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23baefa448e2edeb9a7c83a8c4125173651c13ba25aebb1e7922afaed9c090c2"
+checksum = "aafef127f455cdc2750af99ace33d80e0ecc09abb383075bb5ae7225f8cb5ad4"
 dependencies = [
  "ds-ring",
 ]
 
 [[package]]
 name = "pipe-handoff"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1793cb90b3e6d65326342d71e0602bb9657ac4a996cb37c0242165b23876d2c9"
+checksum = "af622e48891cbf556265cd28486ec2f2fa4b44159f60a2b96f6348c13e5068f6"
 dependencies = [
  "ds-ring",
 ]
@@ -9946,20 +9990,9 @@ dependencies = [
 
 [[package]]
 name = "uring-kit"
-version = "0.1.5"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "967fe32011d9a1dacf624f5726e95473ea1159f3ece85926ac344847a9abb337"
-dependencies = [
- "io-uring",
- "libc",
- "socket2",
-]
-
-[[package]]
-name = "uring-kit"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53b9f128e00f3212ace29e466f0828f71c0c0f864ab6cab0b96edeea8d0f550c"
+checksum = "a946646f1f7dbc72ce81bb4d2f9884b69a40ac5f5061fbb4a788e2ce6d68c6ee"
 dependencies = [
  "estate-engine-core",
  "hash-fast",

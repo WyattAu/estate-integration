@@ -75,13 +75,22 @@ use ledger_kit::{
     AccountId, BalancePolicy, Ledger, LedgerBuilder, LedgerError, MemoryJournal, OutboxJournal,
 };
 
-/// billing-kit's currency. It used to be a *different* type from the
-/// ledger's (decimal-money 0.2 vs 1.1); since billing-kit 0.2.0 they are one
-/// type, and naming it through the crate keeps that explicit at every use
-/// site — a future re-split shows up as a compile error here rather than as a
-/// silent conversion somewhere in a report.
-fn billing_currency() -> Currency {
-    Currency::USD
+/// The ledger's currency, named through the crate that owns the money type
+/// the ledger posts. billing-kit's `Price` and ledger-kit's `MonetaryAmount`
+/// still share one `Currency` — both consume decimal-money ^1 — and naming it
+/// through `ledger_kit` keeps that identity explicit at every use site: a
+/// re-split between those two crates shows up as a compile error here rather
+/// than as a silent conversion somewhere in a report.
+///
+/// This is deliberately *not* `decimal_money::Currency`: the direct
+/// decimal-money dependency has opted ahead to 2.0.0 (USDC, six decimals),
+/// one major beyond what ledger-kit and billing-kit release. The two types
+/// reunify — and the crossing sites below move back to the direct import —
+/// when ledger-kit and billing-kit release against decimal-money ^2.
+type LedgerCurrency = ledger_kit::Currency;
+
+fn billing_currency() -> LedgerCurrency {
+    LedgerCurrency::USD
 }
 
 use idempotency_kit::MemoryStore as IdempotencyMemoryStore;
@@ -97,7 +106,7 @@ fn account(raw: &str) -> AccountId {
 }
 
 fn usd(amount: rust_decimal::Decimal) -> ledger_kit::MonetaryAmount {
-    ledger_kit::MonetaryAmount::new(amount, Currency::USD)
+    ledger_kit::MonetaryAmount::new(amount, LedgerCurrency::USD)
 }
 
 /// The ledger's own money type, named once. It is the *same type*
@@ -108,7 +117,7 @@ fn usd(amount: rust_decimal::Decimal) -> ledger_kit::MonetaryAmount {
 type LedgerMoney = ledger_kit::MonetaryAmount;
 
 fn amount_usd(value: &ledger_kit::MonetaryAmount) -> rust_decimal::Decimal {
-    assert_eq!(value.currency, Currency::USD, "fixture is USD");
+    assert_eq!(value.currency, LedgerCurrency::USD, "fixture is USD");
     value.amount
 }
 
@@ -150,7 +159,7 @@ async fn open_ledger() -> (
 
     for id in ["3000", "4000", "4001"] {
         ledger
-            .open_account(account(id), Currency::USD)
+            .open_account(account(id), LedgerCurrency::USD)
             .expect("account opens");
     }
     (ledger, store)
@@ -174,7 +183,7 @@ async fn open_sales_ledger() -> Ledger<OutboxJournal<MemoryJournal>> {
         .build();
     for id in ["4000", "4001"] {
         ledger
-            .open_account(account(id), Currency::USD)
+            .open_account(account(id), LedgerCurrency::USD)
             .expect("account opens");
     }
     ledger
@@ -206,8 +215,8 @@ fn price_computes_tax_and_gross_in_exact_decimal() {
     assert!(Price::new(dec!(1), billing_currency(), dec!(-1)).is_err());
 }
 
-/// **The money crate is one type again** — round-7's headline finding, now
-/// closed by billing-kit 0.2.0.
+/// **billing-kit and ledger-kit are one money type** — round-7's headline
+/// finding, closed by billing-kit 0.2.0 and still pinned today.
 ///
 /// For the whole of round 7 this line did not compile:
 ///
@@ -224,16 +233,22 @@ fn price_computes_tax_and_gross_in_exact_decimal() {
 /// field copy, no intermediate type — it type-checks only while one crate
 /// graph holds one money type. If a future release re-splits the majors, this
 /// suite stops compiling, which is the outcome we want.
+///
+/// (Round 8: the direct decimal-money dependency moved ahead to 2.0.0 for
+/// USDC while ledger-kit/billing-kit still release on ^1, so the workspace
+/// transiently carries two majors — see `LedgerCurrency`. This test now
+/// names the ledger/billing identity through `ledger_kit`, which still
+/// pins exactly one money type across those two crates.)
 #[test]
 fn a_priced_gross_is_the_ledger_money_type_with_no_conversion() {
-    let price = Price::new(dec!(250.00), Currency::USD, dec!(20)).expect("valid rate");
+    let price = Price::new(dec!(250.00), LedgerCurrency::USD, dec!(20)).expect("valid rate");
     let gross = price.gross();
     assert_eq!(gross.amount, dec!(300.00));
 
     // The whole point: this assignment is a move, not a conversion.
     let as_ledger: LedgerMoney = price.gross();
     assert_eq!(as_ledger.amount, dec!(300.00));
-    assert_eq!(as_ledger.currency, Currency::USD);
+    assert_eq!(as_ledger.currency, LedgerCurrency::USD);
 
     // And the invoice flow the accounting product needs is now one call:
     // price -> post, with the money type carried across untouched.
@@ -323,6 +338,40 @@ fn fx_conversion_is_explicit_and_reversible_within_tolerance() {
     // A missing rate is a typed error, not a zero or a panic.
     let gbp = CurrencyAmount::new(dec!(100), Currency::GBP);
     assert!(convert(&gbp, Currency::EUR, &provider).is_err());
+}
+
+/// decimal-money 2.0.0's opt-in payoff: `Currency::USDC` (x402 REQ-1), a
+/// stablecoin minor unit at six decimals, appended last to the exhaustive
+/// enum so every earlier variant's implicit discriminant stayed put. The
+/// exercises below run on the *direct* 2.0.0 dependency — the ledger and
+/// billing halves of this suite still consume decimal-money ^1 through
+/// ledger-kit/billing-kit, so USDC is not yet openable as a ledger account
+/// until those crates release on ^2 (see `LedgerCurrency`).
+#[test]
+fn usdc_micro_units_are_exact_at_six_decimals() {
+    // 1_000_001 minor units is exactly 1.000001 USDC — Decimal-backed, so
+    // the sixth decimal is a digit, not a float artifact.
+    let one =
+        CurrencyAmount::from_str_values("1.000000", Currency::USDC).expect("valid USDC value");
+    let micro = CurrencyAmount::from_str_values("0.000001", Currency::USDC)
+        .expect("valid micro-USDC value");
+    let sum = (one.clone() + micro).expect("same currency");
+    assert_eq!(sum.currency, Currency::USDC);
+    assert_eq!(sum.amount, dec!(1.000001));
+
+    // `round()` honors the 6-decimal minor unit instead of USD's 2: nine in
+    // the seventh place rounds up to one micro-USDC, not to a cent.
+    let submicro = CurrencyAmount::from_str_values("0.0000009", Currency::USDC)
+        .expect("valid sub-micro value");
+    assert_eq!(submicro.round().amount, dec!(0.000001));
+
+    // The stablecoin sits beside the fiat majors in the same enum, and the
+    // same fallible `Add` that guards USD/EUR guards USDC against them.
+    let usd_ten = CurrencyAmount::new(dec!(10), Currency::USD);
+    assert!(
+        (usd_ten + one).is_err(),
+        "USDC and USD are different currencies"
+    );
 }
 
 // -- 3. the ledger posts the priced amount --------------------------------
@@ -679,7 +728,7 @@ async fn the_outbox_journal_replays_the_priced_history_exactly() {
         .build();
     for id in ["4000", "4001"] {
         ledger
-            .open_account(account(id), Currency::USD)
+            .open_account(account(id), LedgerCurrency::USD)
             .expect("account opens");
     }
 
@@ -714,7 +763,7 @@ async fn the_outbox_journal_replays_the_priced_history_exactly() {
     let ledger_over_restored = Ledger::with_journal(recovered_journal);
     for id in ["4000", "4001"] {
         ledger_over_restored
-            .open_account(account(id), Currency::USD)
+            .open_account(account(id), LedgerCurrency::USD)
             .expect("account opens");
     }
     let after = ledger_over_restored
