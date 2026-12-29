@@ -187,7 +187,11 @@ fn arena_entries_feed_ring_history_across_recycle() {
         arena.reset();
         assert_eq!(arena.live(), 0, "reset reclaims everything between rounds");
     }
-    assert_eq!(history.iter().count(), 4, "ring holds its last four entries");
+    assert_eq!(
+        history.iter().count(),
+        4,
+        "ring holds its last four entries"
+    );
 }
 
 /// Section 3 — lru-policy × ds-arena × ds-ring: the policy orders keys by
@@ -209,7 +213,11 @@ fn lru_evictions_recycle_through_ring_with_capacity_invariant() {
     for k in 1..=4_u64 {
         let cell = arena.alloc(64, 8).expect("carve per live key");
         cell.fill(k as u8);
-        assert_eq!(policy.touch(k), None, "insert below capacity evicts nothing");
+        assert_eq!(
+            policy.touch(k),
+            None,
+            "insert below capacity evicts nothing"
+        );
     }
     assert!(policy.contains(&1));
     assert_eq!(policy.touch(1), None, "touch moves to front, no eviction");
@@ -238,10 +246,7 @@ fn lru_evictions_recycle_through_ring_with_capacity_invariant() {
                 match recycled.try_push(v) {
                     None => break,
                     Some(back) => {
-                        assert_eq!(
-                            back, v,
-                            "a full ring hands the value back, never drops it"
-                        );
+                        assert_eq!(back, v, "a full ring hands the value back, never drops it");
                         rejected_once = true;
                         while let Some(old) = recycled.try_pop() {
                             recycled_order.push(old);
@@ -255,7 +260,10 @@ fn lru_evictions_recycle_through_ring_with_capacity_invariant() {
             "capacity invariant len <= {CAP} after inserting {k}"
         );
     }
-    assert!(rejected_once, "the run exercised the backpressure rejection");
+    assert!(
+        rejected_once,
+        "the run exercised the backpressure rejection"
+    );
     // Victim 2 (from the first full insert) plus the loop's victims: the
     // drained handoff reproduces the full eviction order exactly.
     while let Some(old) = recycled.try_pop() {
@@ -289,7 +297,7 @@ fn policy_len<K: std::hash::Hash + Eq>(lru: &Lru<K>) -> usize {
 // Sections 4-6: hlc-kit, orset-kit, obs-queue — the causal-order stack.
 // ---------------------------------------------------------------------------
 
-use hlc_kit::{ClusterClock, ClockError, Hlc, MAX_SKEW_MS};
+use hlc_kit::{ClockError, ClusterClock, Hlc, MAX_SKEW_MS};
 use obs_queue::{kingman_vut, queue_aggregate, queue_read, ttfb_read, QueueSample, TtfbMarks};
 use obs_sample::SampleTier;
 use orset_kit::{OrSet, Tag};
@@ -314,7 +322,11 @@ fn hlc_stamps_total_order_across_threads_and_fail_closed_quarantine() {
     let mut consumers = Vec::new();
     let popped: Arc<Mutex<Vec<(u32, Hlc)>>> = Arc::new(Mutex::new(Vec::new()));
     for _ in 0..2 {
-        let (queue, drained, popped) = (Arc::clone(&queue), Arc::clone(&drained), Arc::clone(&popped));
+        let (queue, drained, popped) = (
+            Arc::clone(&queue),
+            Arc::clone(&drained),
+            Arc::clone(&popped),
+        );
         consumers.push(std::thread::spawn(move || {
             while drained.load(Ordering::Relaxed) < TOTAL {
                 // Pop and log under one lock (see section 1): the stamp
@@ -352,7 +364,10 @@ fn hlc_stamps_total_order_across_threads_and_fail_closed_quarantine() {
                 // A bounded peer frame merges monotonically (same thread
                 // plays replica t+1 here; peers are simmed per-thread).
                 if i % 25 == 0 {
-                    let peer = Hlc { l: pt + 10, c: i as u32 };
+                    let peer = Hlc {
+                        l: pt + 10,
+                        c: i as u32,
+                    };
                     let after = clock
                         .receive((t + 1) % THREADS, peer, pt)
                         .expect("peer within the skew bound merges");
@@ -368,7 +383,8 @@ fn hlc_stamps_total_order_across_threads_and_fail_closed_quarantine() {
         consumer.join().expect("consumer thread");
     }
 
-    let mut per_thread: std::collections::BTreeMap<u32, Vec<Hlc>> = std::collections::BTreeMap::new();
+    let mut per_thread: std::collections::BTreeMap<u32, Vec<Hlc>> =
+        std::collections::BTreeMap::new();
     for (t, stamp) in popped.lock().expect("stamp log").iter() {
         let seq = per_thread.entry(*t).or_default();
         assert!(
@@ -377,7 +393,11 @@ fn hlc_stamps_total_order_across_threads_and_fail_closed_quarantine() {
         );
         seq.push(*stamp);
     }
-    assert_eq!(per_thread.len(), THREADS as usize, "all four threads present");
+    assert_eq!(
+        per_thread.len(),
+        THREADS as usize,
+        "all four threads present"
+    );
     for (t, seq) in &per_thread {
         assert_eq!(seq.len(), OPS as usize, "thread {t}: every op stamped");
     }
@@ -393,15 +413,24 @@ fn hlc_stamps_total_order_across_threads_and_fail_closed_quarantine() {
     // the state bit-identical, and the quarantine is sticky.
     let mut clock = ClusterClock::new();
     let now = 1_000_000_u64;
-    let poison = Hlc { l: now + MAX_SKEW_MS + 1, c: 0 };
+    let poison = Hlc {
+        l: now + MAX_SKEW_MS + 1,
+        c: 0,
+    };
     assert!(
-        matches!(clock.receive(7, poison, now), Err(ClockError::FutureStamp { .. })),
+        matches!(
+            clock.receive(7, poison, now),
+            Err(ClockError::FutureStamp { .. })
+        ),
         "poisoned peer rejected"
     );
     assert_eq!(clock.snapshot(), Hlc::new(), "zero state alteration");
     assert!(clock.is_quarantined(7));
     assert!(
-        matches!(clock.receive(7, Hlc { l: now, c: 0 }, now), Err(ClockError::Quarantined(7))),
+        matches!(
+            clock.receive(7, Hlc { l: now, c: 0 }, now),
+            Err(ClockError::Quarantined(7))
+        ),
         "quarantine is sticky (no auto-unquarantine)"
     );
 }
@@ -422,7 +451,13 @@ fn orset_converges_across_four_replicas_with_hlc_stamped_ops() {
     let mut seed = OrSet::<&'static str>::new();
     for (i, item) in ["x", "y"].into_iter().enumerate() {
         let stamp = seeder.propose(base_ms + i as u64).expect("seed stamps");
-        seed.add_imported(item, Tag { actor: 0, counter: (stamp.l % 1_000_000) + stamp.c as u64 });
+        seed.add_imported(
+            item,
+            Tag {
+                actor: 0,
+                counter: (stamp.l % 1_000_000) + stamp.c as u64,
+            },
+        );
     }
 
     // r1: remove x (observed-remove — it only tombstones the seed tag it
@@ -439,8 +474,13 @@ fn orset_converges_across_four_replicas_with_hlc_stamped_ops() {
     let mut r2_ops: Vec<(Hlc, &'static str)> = Vec::new();
     let mut r2_clock = ClusterClock::restored(seeder.snapshot());
     let mut r2 = seed.clone();
-    let add_stamp = r2_clock.receive(1, rm_stamp, base_ms + 100).expect("r2 observes the removal stamp");
-    let new_tag = Tag { actor: 2, counter: (add_stamp.l % 1_000_000) + add_stamp.c as u64 };
+    let add_stamp = r2_clock
+        .receive(1, rm_stamp, base_ms + 100)
+        .expect("r2 observes the removal stamp");
+    let new_tag = Tag {
+        actor: 2,
+        counter: (add_stamp.l % 1_000_000) + add_stamp.c as u64,
+    };
     r2.add_imported("x", new_tag);
     r2_ops.push((add_stamp, "add x"));
 
@@ -451,7 +491,10 @@ fn orset_converges_across_four_replicas_with_hlc_stamped_ops() {
     log.sort();
     assert_eq!(log.len(), 2);
     assert!(log[0].0 < log[1].0, "HLC orders the CRDT operation log");
-    assert_eq!(log[1].1, "add x", "the add stamps after the remove: add-wins");
+    assert_eq!(
+        log[1].1, "add x",
+        "the add stamps after the remove: add-wins"
+    );
 
     // Remove-wins control: y is removed with no concurrent add.
     let mut rw = seed.clone();
@@ -467,7 +510,10 @@ fn orset_converges_across_four_replicas_with_hlc_stamped_ops() {
     assert_eq!(r3, r4, "merge order does not matter (commutative)");
 
     // Add-wins observable on the merged state: x survives its tombstone.
-    assert!(r3.contains(&"x"), "concurrent add wins over the observed remove");
+    assert!(
+        r3.contains(&"x"),
+        "concurrent add wins over the observed remove"
+    );
     // r3 never observed rw's removal, so y is still observable there —
     // removals only tombstone what the remover had seen.
     assert!(r3.contains(&"y"), "unobserved removals do not propagate");
@@ -478,13 +524,19 @@ fn orset_converges_across_four_replicas_with_hlc_stamped_ops() {
     seen_a.merge(&rw);
     let mut seen_b = rw.clone();
     seen_b.merge(&seed);
-    assert_eq!(seen_a, seen_b, "remove-wins convergence is order-independent");
+    assert_eq!(
+        seen_a, seen_b,
+        "remove-wins convergence is order-independent"
+    );
     assert!(!seen_a.contains(&"y"));
     // The observable set is absent, but y's tombstoned tag still backs it
     // in `adds` — one remove call cleans it (Ok, one tag), and only then
     // is a further removal the typed Absent error (REQ-001).
     assert_eq!(seen_a.remove(&"y").expect("one backing tag"), 1);
-    assert!(seen_a.remove(&"y").is_err(), "tag-free removal is the typed Absent error");
+    assert!(
+        seen_a.remove(&"y").is_err(),
+        "tag-free removal is the typed Absent error"
+    );
     assert!(seen_a.remove(&"never-added").is_err());
 
     // Full fan-in: all four replicas reach one identical state.
@@ -529,8 +581,11 @@ fn observed_queue_marks_split_exactly_and_aggregate_line_up() {
     let samples: Arc<Mutex<Vec<QueueSample>>> = Arc::new(Mutex::new(Vec::new()));
 
     let consumer = {
-        let (queue, consumer_clock, samples) =
-            (Arc::clone(&queue), Arc::clone(&consumer_clock), Arc::clone(&samples));
+        let (queue, consumer_clock, samples) = (
+            Arc::clone(&queue),
+            Arc::clone(&consumer_clock),
+            Arc::clone(&samples),
+        );
         std::thread::spawn(move || {
             let mut id = 0_u64;
             while id < TOTAL as u64 {
@@ -542,12 +597,10 @@ fn observed_queue_marks_split_exactly_and_aggregate_line_up() {
                     let start = clock.receive(pid, peer, pt).expect("peer within skew");
                     let done = clock.propose(pt).expect("done stamp");
                     drop(clock);
-                    samples.lock().expect("sample log").push(QueueSample::complete(
-                        id,
-                        ns(peer),
-                        ns(start),
-                        ns(done),
-                    ));
+                    samples
+                        .lock()
+                        .expect("sample log")
+                        .push(QueueSample::complete(id, ns(peer), ns(start), ns(done)));
                     id += 1;
                 } else {
                     std::thread::yield_now();
@@ -575,7 +628,10 @@ fn observed_queue_marks_split_exactly_and_aggregate_line_up() {
     }
     consumer.join().expect("consumer thread");
 
-    let samples = Arc::try_unwrap(samples).ok().and_then(|m| m.into_inner().ok()).expect("samples");
+    let samples = Arc::try_unwrap(samples)
+        .ok()
+        .and_then(|m| m.into_inner().ok())
+        .expect("samples");
     assert_eq!(samples.len(), TOTAL);
 
     // Every record decomposes exactly, no regression, and the phase sum
@@ -600,7 +656,10 @@ fn observed_queue_marks_split_exactly_and_aggregate_line_up() {
     assert_eq!(aggregate.tier, SampleTier::of(TOTAL));
     assert!(aggregate.mean_queue_wait_ns().is_some());
     let (head, tail) = samples.split_at(TOTAL / 2);
-    assert_eq!(queue_aggregate(head).merge(queue_aggregate(tail)), aggregate);
+    assert_eq!(
+        queue_aggregate(head).merge(queue_aggregate(tail)),
+        aggregate
+    );
 
     // Kingman holds inside its stated domain (M/M/1 at half load: Wq=Ts)
     // and refuses outside it, rather than returning a silent number.
@@ -663,7 +722,11 @@ fn executor_drives_mixed_kit_workload_to_completion() {
     // Producer task: carve arena space, push items through the mpmc under
     // backpressure, then signal through the single-slot Notify.
     {
-        let (queue, arena, signal) = (Arc::clone(&queue), Arc::clone(&arena), Arc::clone(&producer_done));
+        let (queue, arena, signal) = (
+            Arc::clone(&queue),
+            Arc::clone(&arena),
+            Arc::clone(&producer_done),
+        );
         ex.spawn(async move {
             for i in 0..PRODUCED as u64 {
                 {
@@ -682,8 +745,11 @@ fn executor_drives_mixed_kit_workload_to_completion() {
     // Consumer task: drain everything, count it, and run an LRU policy
     // over the drained keys (one task owns the policy end to end).
     {
-        let (queue, processed, done) =
-            (Arc::clone(&queue), Arc::clone(&processed), Arc::clone(&lru_done));
+        let (queue, processed, done) = (
+            Arc::clone(&queue),
+            Arc::clone(&processed),
+            Arc::clone(&lru_done),
+        );
         ex.spawn(async move {
             let mut policy: Lru<u64> = Lru::with_capacity(LRU_CAP);
             let mut evictions = 0;
@@ -744,7 +810,10 @@ fn executor_drives_mixed_kit_workload_to_completion() {
         }
         blocking.await
     });
-    assert_eq!(processed_snapshot, 42, "Join resolves with the blocking value");
+    assert_eq!(
+        processed_snapshot, 42,
+        "Join resolves with the blocking value"
+    );
 
     assert_eq!(
         processed.load(Ordering::Relaxed),
@@ -797,7 +866,11 @@ async fn exec_macro_runs_the_test_on_the_estate_executor() {
         squares.push(v);
     }
     squares.sort_unstable();
-    assert_eq!(squares, vec![0, 1, 4, 9, 16, 25, 36, 49], "all squares, one each");
+    assert_eq!(
+        squares,
+        vec![0, 1, 4, 9, 16, 25, 36, 49],
+        "all squares, one each"
+    );
 }
 
 /// Section 8 — exec-ops × exec-core: the op futures (FileRead/FileWrite)
@@ -821,7 +894,12 @@ fn exec_ops_file_futures_drive_over_a_mocked_op_context() {
     }
     impl MockCtx {
         fn new(file: Vec<u8>) -> Self {
-            Self { file, slot: [0; BUF], slot_busy: false, slab: Vec::new() }
+            Self {
+                file,
+                slot: [0; BUF],
+                slot_busy: false,
+                slab: Vec::new(),
+            }
         }
     }
     impl OpContext for MockCtx {
@@ -970,20 +1048,33 @@ fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
     let server_config = Arc::new(
         rustls::ServerConfig::builder()
             .with_no_client_auth()
-            .with_single_cert(vec![cert_der.clone()],
-                              rustls::pki_types::PrivateKeyDer::Pkcs8(key_der))
+            .with_single_cert(
+                vec![cert_der.clone()],
+                rustls::pki_types::PrivateKeyDer::Pkcs8(key_der),
+            )
             .expect("server config"),
     );
 
     // In-memory duplex pair: what one side writes the other can read;
     // an empty read is WouldBlock, exactly the transport TlsStream wants.
-    let (a_to_b, b_to_a) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(Vec::new())));
-    let mut io_a = MemDuplex { rx: Arc::clone(&b_to_a), tx: Arc::clone(&a_to_b) };
-    let mut io_b = MemDuplex { rx: Arc::clone(&a_to_b), tx: Arc::clone(&b_to_a) };
+    let (a_to_b, b_to_a) = (
+        Arc::new(Mutex::new(Vec::new())),
+        Arc::new(Mutex::new(Vec::new())),
+    );
+    let mut io_a = MemDuplex {
+        rx: Arc::clone(&b_to_a),
+        tx: Arc::clone(&a_to_b),
+    };
+    let mut io_b = MemDuplex {
+        rx: Arc::clone(&a_to_b),
+        tx: Arc::clone(&b_to_a),
+    };
 
-    let mut client =
-        TlsStream::client(client_config, "localhost".to_string().try_into().expect("name"))
-            .expect("client stream");
+    let mut client = TlsStream::client(
+        client_config,
+        "localhost".to_string().try_into().expect("name"),
+    )
+    .expect("client stream");
     let mut server = TlsStream::server(server_config).expect("server stream");
 
     // Step both sides until the handshake completes on both ends.
@@ -998,11 +1089,17 @@ fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
     assert!(!server.is_handshaking(), "server handshake complete");
 
     // Client → server application data.
-    let sent = client.write(&mut io_a, b"ping over tls").expect("client write");
+    let sent = client
+        .write(&mut io_a, b"ping over tls")
+        .expect("client write");
     client.flush(&mut io_a).expect("client flush");
     let mut got = [0_u8; 64];
     let n = server.read(&mut io_b, &mut got).expect("server read");
-    assert_eq!(&got[..n], b"ping over tls", "ciphertext round-trips as plaintext");
+    assert_eq!(
+        &got[..n],
+        b"ping over tls",
+        "ciphertext round-trips as plaintext"
+    );
     assert_eq!(sent, 13);
 
     // Server → client.
@@ -1014,7 +1111,9 @@ fn tls_handshake_over_memory_duplex_exchanges_and_closes() {
 
     // Clean shutdown: close_notify lands as EOF on the peer.
     client.close_notify(&mut io_a).expect("client close_notify");
-    let n = server.read(&mut io_b, &mut got).expect("read after close_notify");
+    let n = server
+        .read(&mut io_b, &mut got)
+        .expect("read after close_notify");
     assert_eq!(n, 0, "EOF after the peer's close_notify");
 }
 
@@ -1116,7 +1215,9 @@ fn route_render(req: &[u8]) -> Vec<u8> {
         }
         Method::Get if parsed.target.starts_with(b"/posts/") => {
             let id = &parsed.target[b"/posts/".len()..];
-            let id = std::str::from_utf8(id).ok().and_then(|s| s.parse::<i64>().ok());
+            let id = std::str::from_utf8(id)
+                .ok()
+                .and_then(|s| s.parse::<i64>().ok());
             let Some(n) = id else {
                 return http_response(b"400 Bad Request", b"invalid post id");
             };
@@ -1379,7 +1480,9 @@ fn uring_driver_file_batch_through_executor_teardown_is_clean() {
 
 use exec_core::sleep;
 use rt_counters::{CounterKind, DecreasePolicy, DeltaIntegrity};
-use rt_perf::{oracle, CgroupThrottle, PerfCounters, PerfReadings, PressureResource, Psi, Softirqs};
+use rt_perf::{
+    oracle, CgroupThrottle, PerfCounters, PerfReadings, PressureResource, Psi, Softirqs,
+};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Section 11 — a #[test]-shaped benchmark (deliberately not a bench
@@ -1504,9 +1607,10 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
     // Kernel counters around the window: typed, integral, finite.
     let ended_at = SystemTime::now();
     if let (Some(before), Some(after)) = (psi_before, Psi::read(PressureResource::Cpu).ok()) {
-        let deltas = after
-            .snapshot(ns_since_epoch(ended_at))
-            .deltas_from(before.snapshot(ns_since_epoch(started_at)), DecreasePolicy::Restart);
+        let deltas = after.snapshot(ns_since_epoch(ended_at)).deltas_from(
+            before.snapshot(ns_since_epoch(started_at)),
+            DecreasePolicy::Restart,
+        );
         for d in deltas {
             assert_eq!(
                 d.kind(),
@@ -1528,9 +1632,10 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
         eprintln!("conc rt-perf: /proc/pressure/cpu unavailable; live psi deltas skipped");
     }
     if let (Some(before), Some(after)) = (cg_before, CgroupThrottle::read().ok()) {
-        let deltas = after
-            .snapshot(ns_since_epoch(ended_at))
-            .deltas_from(before.snapshot(ns_since_epoch(started_at)), DecreasePolicy::Restart);
+        let deltas = after.snapshot(ns_since_epoch(ended_at)).deltas_from(
+            before.snapshot(ns_since_epoch(started_at)),
+            DecreasePolicy::Restart,
+        );
         for d in deltas {
             assert_eq!(d.kind(), CounterKind::CpuThrottled);
             assert!(matches!(
@@ -1551,7 +1656,10 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
     // leak), and the local spawns are all of them.
     let metrics = ex.metrics();
     assert_eq!(metrics.tasks_spawned, N as u64, "all producers spawned");
-    assert_eq!(metrics.tasks_completed, N as u64, "no leaked producer tasks");
+    assert_eq!(
+        metrics.tasks_completed, N as u64,
+        "no leaked producer tasks"
+    );
 
     // The parsers agree with the forever-oracle on kernel-shaped
     // synthetic text (deterministic, host-independent).
@@ -1560,7 +1668,11 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
     let (o_some, o_full) = oracle::psi(psi_text).expect("oracle psi");
     let stall = |s: rt_perf::PsiStall| (s.avg10(), s.avg60(), s.avg300(), s.total_us());
     assert_eq!(stall(psi.some()), o_some, "psi parser == oracle on some");
-    assert_eq!(psi.full().map(stall), o_full, "psi parser == oracle on full");
+    assert_eq!(
+        psi.full().map(stall),
+        o_full,
+        "psi parser == oracle on full"
+    );
 
     let cg_text = "nr_periods 100\nnr_throttled 7\nthrottled_usec 500\n";
     let cg = CgroupThrottle::parse_cpu_stat(cg_text).expect("kernel-shaped cpu.stat parses");
@@ -1574,8 +1686,9 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
     // The rt-counters bridge is exact on synthetic deltas.
     let c1 = CgroupThrottle::parse_cpu_stat("nr_periods 100\nnr_throttled 7\nthrottled_usec 500\n")
         .expect("t1");
-    let c2 = CgroupThrottle::parse_cpu_stat("nr_periods 200\nnr_throttled 12\nthrottled_usec 900\n")
-        .expect("t2");
+    let c2 =
+        CgroupThrottle::parse_cpu_stat("nr_periods 200\nnr_throttled 12\nthrottled_usec 900\n")
+            .expect("t2");
     let mut deltas = c2
         .snapshot(3_000)
         .deltas_from(c1.snapshot(1_000), DecreasePolicy::Restart);
@@ -1588,7 +1701,8 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
     assert!(deltas.next().is_none(), "one counter per reader");
 
     // Softirqs parse == oracle; per-CPU rows and totals line up.
-    let sq_text = "            CPU0       CPU1\n  HI:          1          2\n TIMER:        10         20\n";
+    let sq_text =
+        "            CPU0       CPU1\n  HI:          1          2\n TIMER:        10         20\n";
     let sq = Softirqs::parse(sq_text).expect("kernel-shaped softirqs parses");
     let (o_cpus, o_rows) = oracle::softirqs(sq_text).expect("oracle softirqs");
     assert_eq!(sq.cpus(), o_cpus, "cpu count agrees with the oracle");
@@ -1612,10 +1726,5 @@ fn rt_perf_measures_mpmc_handoff_through_executor_and_records_percentiles() {
     let counters = PerfCounters::new(1_000, 500, 200, 20, 5);
     assert_eq!(counters.ipc(), oracle::ipc(1_000, 500), "ipc == oracle");
     assert_eq!(counters.ipc(), Some(2.0));
-    assert_eq!(
-        counters.mpki(20),
-        oracle::mpki(20, 1_000),
-        "mpki == oracle"
-    );
+    assert_eq!(counters.mpki(20), oracle::mpki(20, 1_000), "mpki == oracle");
 }
-
