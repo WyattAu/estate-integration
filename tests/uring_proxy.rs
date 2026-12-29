@@ -202,7 +202,8 @@ fn run_proxy(
                         Ok(0) => {
                             // Peer EOF mid-request: nothing to gate.
                             let close_fd = *fd;
-                            let _ = engine.close(Token::new(Op::Close, u32::from(SLOT), 9, 0), close_fd);
+                            let _ = engine
+                                .close(Token::new(Op::Close, u32::from(SLOT), 9, 0), close_fd);
                             conn = None;
                         }
                         Ok(n) => {
@@ -232,8 +233,10 @@ fn run_proxy(
                                         }
                                     }
                                     Decision::FailBackend => {
-                                        let _ = engine
-                                            .close(Token::new(Op::Close, u32::from(SLOT), 8, 0), close_fd);
+                                        let _ = engine.close(
+                                            Token::new(Op::Close, u32::from(SLOT), 8, 0),
+                                            close_fd,
+                                        );
                                         conn = None;
                                     }
                                 }
@@ -252,13 +255,15 @@ fn run_proxy(
                                 }
                             } else {
                                 let close_fd = *fd;
-                                let _ = engine.close(Token::new(Op::Close, u32::from(SLOT), 7, 0), close_fd);
+                                let _ = engine
+                                    .close(Token::new(Op::Close, u32::from(SLOT), 7, 0), close_fd);
                                 conn = None;
                             }
                         }
                         Err(_) => {
                             let close_fd = *fd;
-                            let _ = engine.close(Token::new(Op::Close, u32::from(SLOT), 6, 0), close_fd);
+                            let _ = engine
+                                .close(Token::new(Op::Close, u32::from(SLOT), 6, 0), close_fd);
                             conn = None;
                         }
                     }
@@ -266,7 +271,8 @@ fn run_proxy(
                 Op::Write => {
                     // Response fully written: close (drives the client's EOF).
                     if let Some((close_fd, _)) = conn {
-                        let _ = engine.close(Token::new(Op::Close, u32::from(SLOT), 5, 0), close_fd);
+                        let _ =
+                            engine.close(Token::new(Op::Close, u32::from(SLOT), 5, 0), close_fd);
                     }
                     conn = None;
                 }
@@ -286,7 +292,11 @@ fn run_proxy(
             Ok(Some((fd, _peer))) => {
                 conn = Some((fd, Vec::with_capacity(64)));
                 if engine
-                    .read(Token::new(Op::Read, u32::from(SLOT), 1, 0), fd, u32::from(SLOT))
+                    .read(
+                        Token::new(Op::Read, u32::from(SLOT), 1, 0),
+                        fd,
+                        u32::from(SLOT),
+                    )
                     .is_err()
                 {
                     conn = None;

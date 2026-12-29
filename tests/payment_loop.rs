@@ -95,6 +95,7 @@ fn the_webhook_settles_the_invoice_across_every_layer() {
         amount_minor: payment.amount_minor,
         currency: currencies::GBP,
         external_ref: payment.intent_id.clone(),
+        product: None,
     };
     let _version = post_settlement(
         &mut ledger,
