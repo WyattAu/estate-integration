@@ -49,21 +49,32 @@ dependencies = [
 
 [[package]]
 name = "accounting-api"
-version = "0.1.2"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89ec8651e336e9f771dc3229178c44522e598ae45122a6b934b51c486b5b8311"
+checksum = "6af5ccab1fda31293f04fba843586c11640a88ae1bc00e1c2536f717b95ec9c2"
 dependencies = [
  "axum",
+ "base64 0.22.1",
+ "chrono",
  "double-entry",
+ "hmac 0.12.1",
  "ledger-pg",
+ "obs-export",
+ "obs-journey",
  "recon-kit",
  "report-kit",
+ "rt-perf",
+ "rt-proc",
  "sales-tax",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "sqlx",
  "tokio",
  "tower-http",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
  "vat-mtd",
  "vat-return",
  "vat-rules",
@@ -312,9 +323,9 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "ap-kit"
-version = "0.1.5"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3feb888b430872a8e5a3989614860996fbe3f0428cfc5edb24e491f34cf697f"
+checksum = "68e71bd21ef05f8bda8e8b09c6f49c2891309fabde42c27a4d31258fc08914c9"
 dependencies = [
  "double-entry",
  "vat-rules",
@@ -2394,9 +2405,9 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
 name = "double-entry"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56a8b69418f349404539d7ad2c577912a9d3ef713a5cf834e26fecfdfbcc9732"
+checksum = "65b571450c1cb5776daa3409ba3fa19fffaff11134da3c6116b637e0784d3573"
 
 [[package]]
 name = "downcast-rs"
@@ -3721,9 +3732,9 @@ dependencies = [
 
 [[package]]
 name = "group-kit"
-version = "0.2.4"
+version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87a1388e98b48ac215c4c67b4c33468cec2939792d179722d6aff56136286eac"
+checksum = "3bbfe11d2d968eb8711b2c3466d99eb2e2c49dbf68853b40eca56e072196d56a"
 dependencies = [
  "double-entry",
  "fx-kit",
@@ -4446,9 +4457,9 @@ dependencies = [
 
 [[package]]
 name = "invoice-kit"
-version = "2.0.0"
+version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46012b9cdfab3f4c9d50c001ed7a019a83ebbd50a1e671d808a041c3f20a7400"
+checksum = "8bc880b8436f23b88d7826697be5c3ff80ff2f58a64ad2eb0819040670d5338a"
 dependencies = [
  "double-entry",
  "sha2 0.10.9",
@@ -4957,9 +4968,9 @@ dependencies = [
 
 [[package]]
 name = "ledger-pg"
-version = "0.2.2"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bdec1a226084b16a30047a1b8c467fbb905cae66e0f3726a5cc26caa5b0a167c"
+checksum = "8dd0e1431599887ab06891cbb87f7b8847e409bbee871c443760cb450e5864e4"
 dependencies = [
  "double-entry",
  "hex",
@@ -5873,6 +5884,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "obs-export"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5d3950fff0db39717a3f9854966d542397462593a1f5fbcd4b9c1336f594cb33"
+dependencies = [
+ "obs-journey",
+ "obs-sample",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "obs-journey"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6258,9 +6281,9 @@ dependencies = [
 
 [[package]]
 name = "pay-kit"
-version = "0.1.4"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "722d47a706bda814d6b346de25a59a62fa82ec9dc1e4deee8bc181469b633bf2"
+checksum = "f3a3506f1888aa62949f2f207ca63d71c564dd4b9b18f89a90ed9ff5522fddff"
 dependencies = [
  "double-entry",
  "invoice-kit",
@@ -7239,9 +7262,9 @@ dependencies = [
 
 [[package]]
 name = "report-kit"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ac3e4ebcfba9fa190f0681864d207a51e58fad696c019951d668017a93b8b3e"
+checksum = "40f13f464f2a4511d1cbd1832d003313c52b330bd77d7311d75472cabfddb359"
 dependencies = [
  "double-entry",
 ]
@@ -10116,9 +10139,9 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "vat-mtd"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83e1c3be8f2506cb8cea544557d12864c134ce5b8af1539062854d97fcf726d4"
+checksum = "0b012ec9c9199edc24fcd2776786268c879b86dfd45c76841c6d91b0099f20b4"
 dependencies = [
  "serde",
  "serde_json",
@@ -10127,9 +10150,9 @@ dependencies = [
 
 [[package]]
 name = "vat-return"
-version = "0.1.11"
+version = "0.1.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "095970c0f78cdf96371468392a021e99d40f4125aa6311d5b185a1b0b7abf251"
+checksum = "7428e048fe2f4f9eb4d45f463c7af9ba54d5301402e2c9948821a731b4395b30"
 dependencies = [
  "ap-kit",
  "invoice-kit",
