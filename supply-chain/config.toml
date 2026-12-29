@@ -270,6 +270,10 @@ version = "2.2.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.bit-vec]]
+version = "0.9.1"
+criteria = "safe-to-run"
+
+[[exemptions.bit-vec]]
 version = "0.10.2"
 criteria = "safe-to-deploy"
 
@@ -713,10 +717,6 @@ criteria = "safe-to-run"
 version = "1.1.2"
 criteria = "safe-to-deploy"
 
-# 2.0.0 reviewed via `cargo vet diff decimal-money 1.1.2 2.0.0`: additive
-# Currency::USDC variant (x402 REQ-1) — variant + metadata + parse + serde +
-# tests, no unsafe, no new capabilities; 1.1.2 stays exempt while ledger-kit
-# and billing-kit still consume ^1.
 [[exemptions.decimal-money]]
 version = "2.0.0"
 criteria = "safe-to-deploy"
@@ -937,6 +937,10 @@ criteria = "safe-to-deploy"
 version = "1.1.1"
 criteria = "safe-to-deploy"
 
+[[exemptions.estate-engine-core]]
+version = "0.1.5"
+criteria = "safe-to-deploy"
+
 [[exemptions.etcetera]]
 version = "0.8.0"
 criteria = "safe-to-deploy"
@@ -952,6 +956,30 @@ criteria = "safe-to-deploy"
 [[exemptions.eventbus-kit]]
 version = "1.0.1"
 criteria = "safe-to-deploy"
+
+[[exemptions.exec-compat]]
+version = "0.3.0"
+criteria = "safe-to-run"
+
+[[exemptions.exec-core]]
+version = "0.3.0"
+criteria = "safe-to-run"
+
+[[exemptions.exec-driver]]
+version = "0.3.0"
+criteria = "safe-to-run"
+
+[[exemptions.exec-macros]]
+version = "0.3.0"
+criteria = "safe-to-run"
+
+[[exemptions.exec-ops]]
+version = "0.1.0"
+criteria = "safe-to-run"
+
+[[exemptions.exec-tls]]
+version = "0.3.0"
+criteria = "safe-to-run"
 
 [[exemptions.exponential-backoff]]
 version = "2.1.1"
@@ -1192,6 +1220,10 @@ criteria = "safe-to-deploy"
 [[exemptions.hkdf]]
 version = "0.12.4"
 criteria = "safe-to-deploy"
+
+[[exemptions.hlc-kit]]
+version = "0.1.0"
+criteria = "safe-to-run"
 
 [[exemptions.hmac]]
 version = "0.12.1"
@@ -1629,6 +1661,10 @@ criteria = "safe-to-deploy"
 version = "0.18.5"
 criteria = "safe-to-deploy"
 
+[[exemptions.lru-policy]]
+version = "0.1.1"
+criteria = "safe-to-run"
+
 [[exemptions.lz4_flex]]
 version = "0.13.2"
 criteria = "safe-to-deploy"
@@ -1845,6 +1881,10 @@ criteria = "safe-to-run"
 version = "0.4.2"
 criteria = "safe-to-deploy"
 
+[[exemptions.oauth-toolkit]]
+version = "0.5.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.objc2-core-services]]
 version = "0.3.2"
 criteria = "safe-to-deploy"
@@ -1858,6 +1898,10 @@ version = "0.39.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.obs-journey]]
+version = "0.1.0"
+criteria = "safe-to-run"
+
+[[exemptions.obs-queue]]
 version = "0.1.0"
 criteria = "safe-to-run"
 
@@ -1941,6 +1985,10 @@ criteria = "safe-to-deploy"
 version = "5.5.1"
 criteria = "safe-to-deploy"
 
+[[exemptions.orset-kit]]
+version = "0.1.0"
+criteria = "safe-to-run"
+
 [[exemptions.otel-stack]]
 version = "0.3.0"
 criteria = "safe-to-deploy"
@@ -1997,12 +2045,20 @@ criteria = "safe-to-deploy"
 version = "3.0.6"
 criteria = "safe-to-deploy"
 
+[[exemptions.pem]]
+version = "4.0.1"
+criteria = "safe-to-run"
+
 [[exemptions.peniko]]
 version = "0.6.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.percentile-kit]]
 version = "1.1.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.percentile-kit]]
+version = "1.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.petgraph]]
@@ -2273,6 +2329,10 @@ criteria = "safe-to-deploy"
 version = "1.13.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.rcgen]]
+version = "0.14.12"
+criteria = "safe-to-run"
+
 [[exemptions.read-fonts]]
 version = "0.41.0"
 criteria = "safe-to-deploy"
@@ -2386,6 +2446,14 @@ version = "0.1.0"
 criteria = "safe-to-run"
 
 [[exemptions.rt-counters]]
+version = "0.1.0"
+criteria = "safe-to-run"
+
+[[exemptions.rt-counters]]
+version = "0.1.0"
+criteria = "safe-to-run"
+
+[[exemptions.rt-perf]]
 version = "0.1.0"
 criteria = "safe-to-run"
 
@@ -2708,6 +2776,10 @@ criteria = "safe-to-deploy"
 [[exemptions.spki]]
 version = "0.8.1"
 criteria = "safe-to-deploy"
+
+[[exemptions.sqlite-btree]]
+version = "0.1.0"
+criteria = "safe-to-run"
 
 [[exemptions.sqlx]]
 version = "0.8.6"
@@ -3205,8 +3277,16 @@ criteria = "safe-to-deploy"
 version = "0.9.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.uring-http]]
+version = "0.1.0"
+criteria = "safe-to-run"
+
 [[exemptions.uring-kit]]
 version = "0.1.5"
+criteria = "safe-to-deploy"
+
+[[exemptions.uring-kit]]
+version = "0.2.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.url]]
@@ -3636,6 +3716,10 @@ criteria = "safe-to-deploy"
 [[exemptions.yaml_serde]]
 version = "0.10.7"
 criteria = "safe-to-deploy"
+
+[[exemptions.yasna]]
+version = "0.6.0"
+criteria = "safe-to-run"
 
 [[exemptions.yoke]]
 version = "0.8.4"
