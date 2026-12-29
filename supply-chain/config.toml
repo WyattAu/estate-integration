@@ -34,7 +34,7 @@ version = "0.25.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.accounting-api]]
-version = "0.1.2"
+version = "0.2.0"
 criteria = "safe-to-run"
 
 [[exemptions.actor-kit]]
@@ -134,7 +134,7 @@ version = "1.0.105"
 criteria = "safe-to-deploy"
 
 [[exemptions.ap-kit]]
-version = "0.1.5"
+version = "0.1.6"
 criteria = "safe-to-deploy"
 
 [[exemptions.api-paginate]]
@@ -713,10 +713,6 @@ criteria = "safe-to-run"
 version = "1.1.2"
 criteria = "safe-to-deploy"
 
-# 2.0.0 reviewed via `cargo vet diff decimal-money 1.1.2 2.0.0`: additive
-# Currency::USDC variant (x402 REQ-1) — variant + metadata + parse + serde +
-# tests, no unsafe, no new capabilities; 1.1.2 stays exempt while ledger-kit
-# and billing-kit still consume ^1.
 [[exemptions.decimal-money]]
 version = "2.0.0"
 criteria = "safe-to-deploy"
@@ -798,7 +794,7 @@ version = "0.15.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.double-entry]]
-version = "0.1.1"
+version = "0.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.downcast-rs]]
@@ -935,6 +931,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.error-codes]]
 version = "1.1.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.estate-engine-core]]
+version = "0.1.5"
 criteria = "safe-to-deploy"
 
 [[exemptions.etcetera]]
@@ -1138,7 +1138,7 @@ version = "0.14.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.group-kit]]
-version = "0.2.4"
+version = "0.2.5"
 criteria = "safe-to-deploy"
 
 [[exemptions.guillotiere]]
@@ -1366,7 +1366,7 @@ version = "0.3.25"
 criteria = "safe-to-deploy"
 
 [[exemptions.invoice-kit]]
-version = "2.0.0"
+version = "2.0.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.io-extras]]
@@ -1538,7 +1538,7 @@ version = "1.0.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.ledger-pg]]
-version = "0.2.2"
+version = "0.2.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.lettre]]
@@ -1845,6 +1845,10 @@ criteria = "safe-to-run"
 version = "0.4.2"
 criteria = "safe-to-deploy"
 
+[[exemptions.oauth-toolkit]]
+version = "0.5.0"
+criteria = "safe-to-deploy"
+
 [[exemptions.objc2-core-services]]
 version = "0.3.2"
 criteria = "safe-to-deploy"
@@ -1855,6 +1859,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.object]]
 version = "0.39.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.obs-export]]
+version = "0.1.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.obs-journey]]
@@ -1990,7 +1998,7 @@ version = "0.6.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.pay-kit]]
-version = "0.1.4"
+version = "0.1.5"
 criteria = "safe-to-deploy"
 
 [[exemptions.pem]]
@@ -2002,7 +2010,7 @@ version = "0.6.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.percentile-kit]]
-version = "1.1.0"
+version = "1.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.petgraph]]
@@ -2322,7 +2330,7 @@ version = "0.12.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.report-kit]]
-version = "0.2.3"
+version = "0.2.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.reqwest]]
@@ -2388,6 +2396,10 @@ criteria = "safe-to-run"
 [[exemptions.rt-counters]]
 version = "0.1.0"
 criteria = "safe-to-run"
+
+[[exemptions.rt-perf]]
+version = "0.1.0"
+criteria = "safe-to-deploy"
 
 [[exemptions.rt-proc]]
 version = "0.1.0"
@@ -3206,7 +3218,7 @@ version = "0.9.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.uring-kit]]
-version = "0.1.5"
+version = "0.2.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.url]]
@@ -3250,11 +3262,11 @@ version = "0.1.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.vat-mtd]]
-version = "0.1.7"
+version = "0.1.8"
 criteria = "safe-to-deploy"
 
 [[exemptions.vat-return]]
-version = "0.1.11"
+version = "0.1.13"
 criteria = "safe-to-deploy"
 
 [[exemptions.vat-rules]]
