@@ -1,0 +1,120 @@
+# rustsec-train: estate-wide RUSTSEC advisory-wave responder (ADR-0056).
+#
+# DIVERGENCE NOTE: ADR-0056 says to "extend the pin-train scheduler", but the
+# pin-train scheduler lives outside this repo (no workflow here, none found
+# on hosting01/services01). rustsec-train is therefore implemented
+# self-contained in estate-integration: this workflow + scripts/rustsec-train/
+# (scope.py, fix-repo.sh, delivery.sh, report.py, run.sh). Wave reports land
+# at rustsec-train/<date>/report.md (no in-repo pin-train artifacts dir
+# exists to sit beside).
+#
+# SAFETY BY CONSTRUCTION:
+#   - scheduled runs are dry-run only: scope + plan + report artifact,
+#     zero mutations anywhere (no pushes, no PRs, no issue writes);
+#   - full execution requires workflow_dispatch with mode=execute AND the
+#     confirm input spelled exactly EXECUTE, validated by a gate step;
+#   - hard batch cap of 25 repos enforced in scope.py (input cannot raise it);
+#   - delivery never bypasses repo-lease: direct pushes are refused/parked
+#     in CI (no lease store) — see scripts/rustsec-train/delivery.sh.
+#
+# Cron: daily 05:43 UTC — distinct minute estate-wide (doc-style 04:41,
+# roadmap 05:17, vet-refresh Tue 04:00, vet-reconcile Wed 04:30, deps-health
+# Tue 07:00, estate-audit Mon 06:00, scorecard Wed 06:30, security Fri 08:00);
+# verified with engineering-standards/scripts/check-cron-collisions.py.
+
+name: rustsec-train
+
+on:
+  schedule:
+    - cron: "43 5 * * *" # daily 05:43 UTC, dry-run only (see gate step)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (plan + report only) or execute (full train)"
+        type: choice
+        options: [dry-run, execute]
+        default: dry-run
+        required: true
+      confirm:
+        description: "Type EXECUTE to unlock execute mode (ignored for dry-run)"
+        type: string
+        default: ""
+        required: false
+      limit:
+        description: "Batch cap for this run (1-25; hard cap enforced)"
+        type: number
+        default: 25
+        required: false
+      repos:
+        description: "Optional comma-separated repo override (default: estate.yml universe)"
+        type: string
+        default: ""
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rustsec-train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MODE_DRY: ${{ github.event_name == 'schedule' || inputs.mode != 'execute' || inputs.confirm != 'EXECUTE' }}
+    steps:
+      - name: Mode gate (schedule can never execute; dispatch needs confirmation)
+        run: |
+          if [ "${MODE_DRY}" = "true" ]; then
+            echo "mode=dry-run" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=execute" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::execute requires workflow_dispatch + confirm=EXECUTE"; exit 1
+          fi
+        id: gate
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out estate scripts (scope/fix/report) + registries tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: engineering-standards
+          persist-credentials: false
+
+      - name: Advisory-db fetch (the watch's DB refresh)
+        run: |
+          git clone --quiet --depth 1 https://github.com/RustSec/advisory-db \
+            "$HOME/.local/share/estate/rustsec-train/advisory-db"
+
+      - name: Rust toolchain (targeted updates + cargo check verification)
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - name: Run rustsec-train
+        env:
+          ES_STANDARDS: ${{ github.workspace }}/engineering-standards
+        run: |
+          ARGS=(--advisory-db "$HOME/.local/share/estate/rustsec-train/advisory-db" \
+                --estate-root "$PWD" \
+                --estate-yml "$PWD/engineering-standards/estate.yml" \
+                --workdir "$RUNNER_TEMP/rst" \
+                --limit "${{ inputs.limit || 25 }}")
+          [ -n "${{ inputs.repos }}" ] && ARGS+=(--repos "${{ inputs.repos }}")
+          [ "${{ steps.gate.outputs.mode }}" = "execute" ] && ARGS+=(--execute)
+          bash scripts/rustsec-train/run.sh "${ARGS[@]}"
+
+      - name: Upload wave report + scope state
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rustsec-train-${{ github.run_id }}
+          path: |
+            rustsec-train/**/report.md
+          if-no-files-found: warn
